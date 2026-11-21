@@ -325,11 +325,14 @@ const TransferenciaInternaModal = ({
                 >
                   <div className="space-y-0.5">
                     <div className="font-bold text-custom-main flex items-center gap-1.5">
-                      <span>{t.descricao}</span>
+                      <span data-no-translate="true">{t.descricao}</span>
                       <span className="text-[10px] px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-400 font-semibold">
                         Neutra (Não altera Receita/Despesa)
                       </span>
                     </div>
+                    {t.observacao && (
+                      <p className="text-[11px] text-gray-500 italic" data-no-translate="true">{t.observacao}</p>
+                    )}
                     <div className="text-gray-500 dark:text-slate-400">
                       {formatarData(t.data)} • <strong>{t.origem}</strong> ➔ <strong>{t.destino}</strong>
                     </div>

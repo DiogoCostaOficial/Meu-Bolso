@@ -72,263 +72,221 @@ export function detectQuestionLanguage(questionText = '', activeLang = 'pt-BR') 
  */
 const VIDEO_TRANSLATIONS = {
   en: {
-    orcamento: {
-      title: 'Monthly Budget (Give Every Dollar a Name)',
-      shortLabel: '🏷️ Budget',
-      scenes: [
-        {
-          badge: 'Step 1 • Monthly Income',
-          visualTitle: '💰 Expected Income vs. Real Income',
-          visualDetail: 'Enter how much you expect to earn (Expected Income) and what actually arrived in your account (Real Income).',
-          narration: 'Hi! For the Quiz and your budget control to work, start in the Budget menu by filling in your Expected Income and Real Income for the month!'
-        },
-        {
-          badge: 'Step 2 • Emergency Fund',
-          visualTitle: '🛡️ Pay Yourself First (10%)',
-          visualDetail: 'Set aside 10% to 20% of your income for your safety piggy bank before spending.',
-          narration: 'Next, set your Emergency Fund percentage. Saving first ensures your future is always protected!'
-        },
-        {
-          badge: 'Step 3 • Category Goals',
-          visualTitle: '🎯 Limit per Category (% or Amount)',
-          visualDetail: 'Define how much each category (Housing, Leisure, Fixed Expenses) can spend in the month.',
-          narration: 'Now give your money a name! Set a percentage or amount goal for each category, such as Fixed Expenses and Leisure.'
-        },
-        {
-          badge: 'Step 4 • Smart Traffic Light',
-          visualTitle: '🚦 Green (<80%) • Yellow (80-100%) • Red (>100%)',
-          visualDetail: 'Click Save Budget and watch the bars change color as you record your expenses!',
-          narration: 'Click Save Budget! Done: now the progress bars show in green, yellow, or red if there are still coins left in your jar!'
-        }
-      ]
-    },
     dashboard: {
-      title: 'Overview (Dashboard) & Spending Heatmap',
+      title: 'Dashboard: 5 Cash Flow Cards, Welcome Guide, Flashcards & Import Spreadsheet',
       shortLabel: '📊 Dashboard',
       scenes: [
         {
-          badge: 'Step 1 • Period Filter',
-          visualTitle: '📅 Month and Year Selector at the Top',
-          visualDetail: 'Switch between any month to inspect the past or plan ahead.',
-          narration: 'Welcome to the Dashboard, the command center of your pocket! At the top of the screen, choose the month and year you want to analyze.'
+          badge: 'Top Buttons: Welcome Guide, Flashcards Game, Video Lesson & Month/Year Filter',
+          visualTitle: '✨ Welcome Guide • 🃏 Flashcards Game • 🎬 Video Lesson • 📅 Month/Year',
+          visualDetail: 'At the top of the Dashboard you can open the step-by-step Welcome Guide, play the 3D Finance Flashcards Game, watch the Video Lesson (1x/1.25x/1.5x), and pick the Month/Year.',
+          narration: 'Here on the Dashboard screen you have full command of your pocket! At the top right, you can open the large-font Welcome Guide anytime, play our 3D Personal Finance Q&A Flashcards Game, watch the Video Lesson with speed control, and pick the Month and Year to analyze.'
         },
         {
-          badge: 'Step 2 • The 4 Main Cards',
-          visualTitle: '💳 Income • Expenses • Balance • Cards',
-          visualDetail: 'Instantly see if your Monthly Balance is positive or in the red.',
-          narration: 'Right below, the four summary cards show everything that came in, everything that went out, your Free Balance, and total card bills.'
+          badge: 'The 5 Cash Flow Cards: Previous Leftover, Came In, Went Out, Available Today & Performance',
+          visualTitle: '💰 1. Leftover Prev. Month • 2. Came In • 3. Went Out • 4. Available Today • 5. Performance',
+          visualDetail: 'The 5 numbered cards show step by step: what came from last month + what came in - what went out = how much cash you have free today!',
+          narration: 'Right below are the five numbered cards of your Cash Flow: card one shows what Left Over from Last Month; card two sums everything that Came In This Month; card three sums everything that Went Out This Month; card four shows how much is Available in Cash Today; and card five shows your Monthly Income Performance!'
         },
         {
-          badge: 'Step 3 • Spending Heatmap',
-          visualTitle: '🔥 Daily Spending Intensity Calendar',
-          visualDetail: 'Green = Frugal day | Yellow = Moderate spending | Red = High spending day.',
-          narration: 'In the Financial Heatmap, each day of the month gets a color: green days were thrifty and red days had higher spending!'
+          badge: 'Category Goal Tracking & Charts on the Dashboard',
+          visualTitle: '🚦 Budget Goal Progress Bars & Analytics Charts',
+          visualDetail: 'Track in real time how much you have consumed of each category goal configured in your Budget.',
+          narration: 'Further down, the Dashboard displays the progress bars for the goals you configured in your Budget, along with monthly evolution and category spending charts!'
         },
         {
-          badge: 'Step 4 • Import Spreadsheet',
-          visualTitle: '📥 Import Spreadsheet Button (Excel/CSV)',
-          visualDetail: 'Bring your Cash Flow spreadsheet in seconds and filter out zero-value items.',
-          narration: 'And if you already have an Excel spreadsheet, click Import Spreadsheet at the top of the Dashboard to bring all your data at once!'
-        }
-      ]
-    },
-    receitas: {
-      title: 'Income (Recording Your Earnings)',
-      shortLabel: '📈 Income',
-      scenes: [
-        {
-          badge: 'Step 1 • New Income',
-          visualTitle: '➕ "+ New Income" Button',
-          visualDetail: 'Record Salary, Freelance work, Dividends, Rents, or Refunds.',
-          narration: 'On the Income screen you record all money coming into your pocket! Click the New Income button to begin.'
-        },
-        {
-          badge: 'Step 2 • Filling Details',
-          visualTitle: '📝 Description, Amount, Date & Category',
-          visualDetail: 'Enter where the money came from and the exact date received.',
-          narration: 'Fill in the description, the amount received, the date it hit your account, and choose the category, like Salary or Extra Income.'
-        },
-        {
-          badge: 'Step 3 • Recurring Income',
-          visualTitle: '🔄 Mark as Fixed / Recurring',
-          visualDetail: 'Enable for earnings that repeat automatically every month.',
-          narration: 'If it is an amount you receive every month, mark it as Fixed Income so it feeds your Dashboard Balance automatically!'
-        }
-      ]
-    },
-    despesas: {
-      title: 'Expenses & Daily Spending Control',
-      shortLabel: '💸 Expenses',
-      scenes: [
-        {
-          badge: 'Step 1 • Log Expense',
-          visualTitle: '➕ "+ New Expense" Button',
-          visualDetail: 'Log everything from coffee to rent so invisible leaks do not drain your coins.',
-          narration: 'Logging every expense on the Expenses screen is the secret so your money never disappears! Click New Expense.'
-        },
-        {
-          badge: 'Step 2 • Category & Payment',
-          visualTitle: '🏷️ Category + Payment Method',
-          visualDetail: 'Link the same category used in your Budget (e.g., Leisure, Housing) and pick Pix, Debit, or Card.',
-          narration: 'Choose the same category you configured in your Budget! That way the system deducts it from the right jar automatically.'
-        },
-        {
-          badge: 'Step 3 • Count in Budget',
-          visualTitle: '☑️ "Count in Budget" Option',
-          visualDetail: 'Keep checked to deduct from your monthly goal, or uncheck for reimbursable expenses.',
-          narration: 'Keep the Count in Budget box checked so this expense updates your goal traffic light and the Spending Heatmap!'
+          badge: 'Green Import Spreadsheet Button at the Top of the Dashboard',
+          visualTitle: '📥 Green "Import Spreadsheet" Button (Excel / CSV)',
+          visualDetail: 'Bring your entries from a ready spreadsheet in seconds and check the option to ignore zero-value items if desired.',
+          narration: 'And if you already tracked your bills in an Excel spreadsheet, just click the green Import Spreadsheet button at the top: pick the file from your computer, optionally ignore zero-value entries, and import everything at once!'
         }
       ]
     },
     cartoes: {
-      title: 'Credit Cards & Installment Purchases',
-      shortLabel: '💳 Cards',
+      title: 'Payment Methods: Credit Cards (Future Debt) vs. Cash/Spot Payments (Cash, PIX, Debit & Vouchers)',
+      shortLabel: '💳 Payment Methods',
       scenes: [
         {
-          badge: 'Step 1 • Add Credit Card',
-          visualTitle: '💳 Total Limit, Closing Day & Due Day',
-          visualDetail: 'The Closing Day determines which monthly bill your purchase will land on!',
-          narration: 'In the Credit Cards module, register the card name, Total Limit, Statement Closing Day, and Due Day.'
+          badge: 'Block 1: Credit Cards (Future Bills — Future Debt D+30)',
+          visualTitle: '💳 1. Credit Cards (Future Bills — Remember: Credit Card is Future Debt!)',
+          visualDetail: 'Register your credit cards and choose the statement due day. Everything swiped here becomes a mandatory bill next month!',
+          narration: 'On the Payment Methods screen we separated everything into two very clear blocks so you never fall into traps! The first block holds your Credit Cards, which generate Future Bills. Always remember: swiping a credit card creates a Future Debt that will be charged from your next paycheck!'
         },
         {
-          badge: 'Step 2 • Installment Purchases',
-          visualTitle: '🛍️ Automatic Installment Split (e.g., 10x)',
-          visualDetail: 'Enter total amount and number of installments: the system distributes future months automatically!',
-          narration: 'Bought in installments? Just enter the total value and number of installments and the system schedules each monthly payment!'
+          badge: 'Block 2: Cash, Debit & Benefits (Fixed Cash Row, PIX, Debit & Meal Vouchers)',
+          visualTitle: '⚡ 2. Cash, Debit & Benefits (Immediate Outflow D+0 — No Future Debt)',
+          visualDetail: 'The Cash row comes built-in by default! You can also add PIX, Debit Card, and Meal/Food Vouchers with 1 click.',
+          narration: 'In the second block are your Spot, Debit, and Benefit payments, which leave your account immediately without creating a future bill! The Cash method comes fixed by default, and with one click on the quick buttons you can add PIX, Debit Card, or Meal Vouchers!'
         },
         {
-          badge: 'Step 3 • Golden Rule',
-          visualTitle: '🛡️ Never Pay Only the Minimum!',
-          visualDetail: 'Watch the Available Limit bar to avoid revolving credit interest.',
-          narration: 'Keep an eye on your Available Limit and always pay the full statement by the due date to avoid interest traps!'
-        }
-      ]
-    },
-    investimentos: {
-      title: 'Investments & Compound Interest Snowball',
-      shortLabel: '💎 Investments',
-      scenes: [
-        {
-          badge: 'Step 1 • Log Investment',
-          visualTitle: '🌱 New Investment (Fixed Income, Bonds, REITs, Stocks)',
-          visualDetail: 'Register where your money is working for you.',
-          narration: 'In the Investments tab you watch your coins having baby coins! Click New Investment to record each contribution.'
-        },
-        {
-          badge: 'Step 2 • Net Worth Goal',
-          visualTitle: '🎯 Invested Amount vs. Current Value',
-          visualDetail: 'Compare what came out of your pocket with the updated balance including returns.',
-          narration: 'Enter the Invested Amount and update the Current Value. That way you see the real profit of your Snowball growing every month!'
-        }
-      ]
-    },
-    viagens: {
-      title: 'Trips & Multi-Currency Itineraries',
-      shortLabel: '✈️ Trips',
-      scenes: [
-        {
-          badge: 'Step 1 • Create Itinerary',
-          visualTitle: '✈️ Destination, Dates, Currency & Target Budget',
-          visualDetail: 'Pick BRL, USD, or EUR and set the maximum ceiling to travel debt-free.',
-          narration: 'Going on a trip? Click Create Itinerary, pick your destination, dates, currency, and the Target Budget you planned to spend!'
-        },
-        {
-          badge: 'Step 2 • Trip Expenses',
-          visualTitle: '🏨 Flights, Lodging, Food & Tours',
-          visualDetail: 'Log each expense inside the itinerary to track your remaining vacation budget.',
-          narration: 'Inside the itinerary, add flights, hotel, and tours! Meu Bolso shows right away how much of your vacation budget is left!'
+          badge: 'Checking Monthly Purchases & Saving Changes',
+          visualTitle: '💾 Full January-to-December Table Without Scrolling + Save Button',
+          visualDetail: 'See all 12 months of the year on a single screen, click any amount to view its purchases, and click Save Changes.',
+          narration: 'In both tables you see all twelve months from January to December side by side! Just click on any filled month to inspect the exact list of purchases for that statement or cash method, and click the blue Save Changes button at the top right whenever you add a new item!'
         }
       ]
     },
     relatorios: {
-      title: 'Customizable Reports & Export',
+      title: 'Reports: Professor FIN Simple Explanation, Budget Tracking & Cost of Living',
       shortLabel: '📑 Reports',
       scenes: [
         {
-          badge: 'Step 1 • Customize Report',
-          visualTitle: '🎛️ Minimized 2x4 Panel at the Top',
-          visualDetail: 'Click Show Options to toggle the 8 analytical sections of the report.',
-          narration: 'On the Reports screen, click Customize Report at the top to choose which of the 8 charts and tables you want to display!'
+          badge: 'Professor FIN Simple Explanation (Monthly Thermometer & Credit Card Alert)',
+          visualTitle: '🎓 Professor FIN Simple Explanation + 3 Steps to Get Out of Debt',
+          visualDetail: 'Right at the top, Professor FIN analyzes your accounts in plain language, shows how much you swiped on Credit Cards (Future Debt), and gives 3 steps to get out of debt!',
+          narration: 'On the Financial Reports screen, right at the top you find Professor FIN’s Simple Explanation! He automatically analyzes how much came in, how much went out, and how much you swiped on credit cards—reminding you that credit card is future debt—and shows three super easy steps to get out of debt and make your money last!'
         },
         {
-          badge: 'Step 2 • Export PDF or Excel',
-          visualTitle: '📄 Print-Ready Executive Export',
-          visualDetail: 'Generate an executive PDF or spreadsheet with your complete monthly closing.',
-          narration: 'After analyzing your monthly closing and category breakdown, you can export everything to PDF or spreadsheet with one click!'
+          badge: 'Budget Tracking, Cost of Living & Thermal Calendar (2x4 Grid)',
+          visualTitle: '📊 Budget Tracking • Cost of Living Analysis • Thermal Calendar',
+          visualDetail: 'Choose among the 8 analytical reports to compare Planned vs. Actual Budget, discover your essential Cost of Living, and view the Thermal Calendar.',
+          narration: 'And right below you can customize the eight visual reports: in Budget Tracking you see whether you respected each category ceiling; in Cost of Living Analysis you discover how much it costs to keep your home running every month; and in the Thermal Calendar you see frugal days in green and high-spending days in red!'
         }
       ]
     },
     configuracoes: {
-      title: 'Settings, Currency, Theme & Security',
+      title: 'Settings: Profile, Subcategory Goals, Review Welcome Guide & Suggestions',
       shortLabel: '⚙️ Settings',
       scenes: [
         {
-          badge: 'Step 1 • Profile & FIN Greeting',
-          visualTitle: '👤 How You Like to Be Called',
-          visualDetail: 'Customize your name, greeting style, Light/Dark theme, and Primary Currency.',
-          narration: 'In Settings you make Meu Bolso truly yours! Choose how I should call you, switch the screen theme, and pick your primary currency.'
+          badge: 'Profile Tab, Review Welcome Guide Button, Visual Theme & 8 Languages',
+          visualTitle: '👤 Profile Tab + "✨ Review Welcome Guide" Button + Light/Dark Theme',
+          visualDetail: 'In the first tab you update your name, photo, phone with country code, switch between Light/Dark Theme, change language, and reopen the Welcome Guide anytime.',
+          narration: 'On the Settings screen you make the system truly yours! At the top you have the Review Welcome Guide button to revisit the basic steps whenever you want. In the Profile tab you update your name, photo, phone with country code, and switch between Light Theme, Dark Theme, and eight languages.'
         },
         {
-          badge: 'Step 2 • Custom Categories & Security',
-          visualTitle: '🔒 Custom Categories, Password & Account',
-          visualDetail: 'Create new spending categories, change your password, or manage your account data.',
-          narration: 'You can also create new categories for your Budget and manage your password security at any time!'
+          badge: 'Categories Tab ($ ⇄ % Mode), Security & Suggestions Channel (financasfacil10@gmail.com)',
+          visualTitle: '🏷️ Categories & Subcategories (Mode: $ ⇄ %) + 💬 Suggestions Channel',
+          visualDetail: 'Create categories and subcategories with goals in $ or %, manage your password in Security, and send suggestions directly to financasfacil10@gmail.com!',
+          narration: 'In the Categories tab you create new categories and subcategories with goals in currency or percentage using the unified mode button! In the Security tab you change your password, and right below on the page you have our Direct Suggestions Channel to send your ideas to financasfacil10@gmail.com!'
         }
       ]
     },
     fin_quiz: {
-      title: 'How to Use FIN, Accessibility (A-/A+) & the Quiz',
-      shortLabel: '🎮 Quiz & FIN',
+      title: 'Professor FIN (Live Analysis), "Can I Spend?" Quiz & 3D Finance Flashcards Game',
+      shortLabel: '🎮 Quiz & Cards',
       scenes: [
         {
-          badge: 'Step 1 • Inclusive Accessibility',
-          visualTitle: '🔠 A- / A+ Buttons & Expand Window',
-          visualDetail: 'Increase font size across 4 levels or expand FIN in the center of the screen for easy reading.',
-          narration: 'Did you know you can make my text super large? Use the A plus, A minus, and expand buttons right at the top of my window!'
+          badge: 'Professor FIN in 3 Simple Screens + Automatic Account Analysis',
+          visualTitle: '🎓 Part 1: Your Accounts Today (Monthly Thermometer + Credit Card Alert)',
+          visualDetail: 'When you open FIN’s help, he immediately analyzes how much you earned, spent, and swiped on Credit Cards (Future Debt), with large fonts (A-/A+)!',
+          narration: 'When you click on Professor FIN in the corner of the screen, he opens in three super simple parts with large fonts! In the first part, called Your Accounts Today, I analyze your bills right away and tell you if you are saving or if you need to slow down on the credit card, which is a future debt!'
         },
         {
-          badge: 'Step 2 • Quiz: Can I Spend?',
-          visualTitle: '🍬 Simulator Before Opening Your Wallet',
-          visualDetail: 'Tell me what you want to buy, the price, category, and if it is a Need (Lunch) or a Want (Candy).',
-          narration: 'Before spending out there, open the Can I Spend Quiz! I check your Budget right away and tell you if it fits or if something is missing!'
-        },
-        {
-          badge: 'Step 3 • Ask About Any Field',
-          visualTitle: '💬 Ask "What is this field for?"',
-          visualDetail: 'I know the entire User Manual and explain every button and indicator in the system!',
-          narration: 'And if you have a question about any field on the screen, just type it in the question box below and I will explain it step by step!'
+          badge: 'Highlighted "🍬 Can I Spend?" Button & New 3D "🃏 Flashcards Game"',
+          visualTitle: '🍬 "Can I Spend?" Simulator + 3D 🃏 Flashcards Game (Q&A)',
+          visualDetail: 'Simulate any purchase before opening your wallet with the Can I Spend button, and click Flashcards Game to flip 12 3D cards and learn about Interest Rates, CDs vs. Savings, and Debt!',
+          narration: 'With the highlighted yellow Can I Spend button, you simulate any purchase before opening your wallet to see if it fits your budget! And by clicking Flashcards Game, you play by flipping twelve 3D cards with super easy questions and answers about credit cards, Emergency Fund, base interest rates, and whether Savings or CDs earn more!'
         }
       ]
     }
   },
   es: {
-    orcamento: {
-      title: 'Presupuesto Mensual (Ponle Nombre a tu Dinero)',
-      shortLabel: '🏷️ Presupuesto',
+    dashboard: {
+      title: 'Dashboard: 5 Tarjetas de Flujo de Caja, Guía Inicial, Juego de Cartas e Importar Planilla',
+      shortLabel: '📊 Dashboard',
       scenes: [
         {
-          badge: 'Paso 1 • Renta del Mes',
-          visualTitle: '💰 Renta Prevista vs. Renta Real',
-          visualDetail: 'Indica cuánto esperas ganar (Renta Prevista) y cuánto entró realmente en tu cuenta (Renta Real).',
-          narration: '¡Hola! Para que el Quiz y tu control funcionen, empieza en el menú Presupuesto completando tu Renta Prevista y tu Renta Real del mes.'
+          badge: 'Botones Superiores: Guía Inicial, Juego de Cartas, Video-Clase y Filtro de Mes/Año',
+          visualTitle: '✨ Guía Inicial • 🃏 Juego de Cartas • 🎬 Video-Clase • 📅 Selector de Mes/Año',
+          visualDetail: 'En la parte superior del Dashboard abres la Guía Inicial paso a paso, juegas al Juego de Cartas 3D de finanzas, ves la Video-Clase (1x/1.25x/1.5x) y eliges Mes/Año.',
+          narration: '¡Aquí en la pantalla de Dashboard tienes el control completo de tu bolsillo! Arriba a la derecha puedes abrir en cualquier momento la Guía Inicial con letras grandes, jugar nuestro Juego de Cartas de preguntas y respuestas sobre finanzas personales, ver la Video-Clase con control de velocidad y elegir el Mes y Año a analizar.'
         },
         {
-          badge: 'Paso 2 • Reserva de Emergencia',
-          visualTitle: '🛡️ Págate a ti Primero (10%)',
-          visualDetail: 'Separa del 10% al 20% de tus ingresos para tu alcancía de seguridad antes de gastar.',
-          narration: 'Después, define el porcentaje de tu Reserva de Emergencia. ¡Ahorrar primero garantiza que tu futuro esté siempre protegido!'
+          badge: 'Las 5 Tarjetas del Flujo de Caja: Sobró Mes Ant., Entró, Salió, Disponible Hoy y Rendimiento',
+          visualTitle: '💰 1. Sobró Mes Ant. • 2. Entró • 3. Salió • 4. Disponible Hoy • 5. Rendimiento',
+          visualDetail: 'Las 5 tarjetas numeradas muestran paso a paso: cuánto vino del mes pasado + cuánto entró - cuánto salió = cuánto tienes libre hoy en caja.',
+          narration: '¡Debajo están las cinco tarjetas numeradas de tu Flujo de Caja: la uno muestra cuánto Sobró del Mes Anterior; la dos suma todo lo que Entró Este Mes; la tres suma todo lo que Salió Este Mes; la cuatro muestra cuánto está Disponible en Caja Hoy; y la quinta muestra el Rendimiento de tu Renta en el mes!'
         },
         {
-          badge: 'Paso 3 • Metas por Categoría',
-          visualTitle: '🎯 Límite por Categoría (% o Monto)',
-          visualDetail: 'Define cuánto puede gastar cada categoría (Vivienda, Ocio, Gastos Fijos) en el mes.',
-          narration: '¡Ahora ponle nombre a tu dinero! Coloca una meta en porcentaje o en dinero para cada categoría, como Gastos Fijos y Ocio.'
+          badge: 'Seguimiento de Metas por Categoría y Gráficos en el Dashboard',
+          visualTitle: '🚦 Barras de Progreso de las Metas del Presupuesto y Gráficos',
+          visualDetail: 'Sigue en tiempo real cuánto ya consumiste de la meta de cada categoría configurada en tu Presupuesto.',
+          narration: '¡Más abajo, el Dashboard muestra las barras de progreso de las metas que configuraste en el Presupuesto, además de los gráficos de evolución mensual y distribución de gastos por categoría!'
         },
         {
-          badge: 'Paso 4 • Semáforo Inteligente',
-          visualTitle: '🚦 Verde (<80%) • Amarillo (80-100%) • Rojo (>100%)',
-          visualDetail: '¡Haz clic en Guardar Presupuesto y mira cómo cambian de color las barras según tus gastos!',
-          narration: '¡Haz clic en Guardar Presupuesto! Listo: ahora las barras muestran en verde, amarillo o rojo si aún quedan monedas en tu bote.'
+          badge: 'Botón Verde Importar Planilla en la Parte Superior del Dashboard',
+          visualTitle: '📥 Botón Verde "Importar Planilla" (Excel / CSV)',
+          visualDetail: 'Trae tus registros desde una planilla lista en segundos y marca la opción de ignorar títulos en cero si lo deseas.',
+          narration: '¡Y si ya anotabas tus cuentas en una planilla de Excel, basta hacer clic en el botón verde Importar Planilla aquí arriba: eliges el archivo de tu computadora, puedes ignorar valores en cero e importas todo de una vez!'
+        }
+      ]
+    },
+    cartoes: {
+      title: 'Formas de Pago: Tarjetas de Crédito (Deuda Futura) vs. Pagos al Contado (Efectivo, PIX, Débito y Vales)',
+      shortLabel: '💳 Formas de Pago',
+      scenes: [
+        {
+          badge: 'Bloque 1: Tarjetas de Crédito (Facturas Futuras — Deuda Futura D+30)',
+          visualTitle: '💳 1. Tarjetas de Crédito (Facturas Futuras — ¡Recuerda: Es Deuda Futura!)',
+          visualDetail: 'Registra tus tarjetas de crédito y elige el día de vencimiento de la factura. ¡Todo lo que pases aquí se convierte en una deuda obligatoria el próximo mes!',
+          narration: '¡En la pantalla de Formas de Pago separamos todo en dos bloques muy claros para que no caigas en trampas! En el primer bloque están tus Tarjetas de Crédito, que generan Factura Futura. Recuerda siempre: ¡pasar la tarjeta de crédito es hacer una Deuda Futura que se cobrará de tu próximo sueldo!'
+        },
+        {
+          badge: 'Bloque 2: Al Contado, Débito y Beneficios (Efectivo Fijo, PIX, Débito y Ticket)',
+          visualTitle: '⚡ 2. Al Contado, Débito y Beneficios (Salida Inmediata D+0 — Sin Deuda Futura)',
+          visualDetail: '¡La fila Efectivo ya viene fija en el sistema! También puedes agregar PIX, Tarjeta de Débito y Vale de Comida con 1 clic.',
+          narration: '¡En el segundo bloque están los pagos Al Contado, Débito y Beneficios, que salen al instante de la cuenta sin generar factura futura! La forma Efectivo ya viene fija de fábrica, y con un clic en los botones rápidos agregas PIX, Tarjeta de Débito o Ticket de Alimentación.'
+        },
+        {
+          badge: 'Revisando Compras de Cada Mes y Guardando Cambios',
+          visualTitle: '💾 Tabla Completa de Enero a Diciembre Sin Desplazamiento + Botón Guardar',
+          visualDetail: 'Mira los 12 meses del año en la misma pantalla, haz clic en los valores para ver las compras registradas y haz clic en Guardar Cambios.',
+          narration: '¡En ambas tablas ves los doce meses de enero a diciembre lado a lado! Basta hacer clic sobre cualquier mes con valores para ver la lista exacta de compras de esa factura o forma al contado, y hacer clic en el botón azul Guardar Cambios arriba a la derecha.'
+        }
+      ]
+    },
+    relatorios: {
+      title: 'Informes: Explicación Simple del Profesor FIN, Seguimiento de Presupuesto y Costo de Vida',
+      shortLabel: '📑 Informes',
+      scenes: [
+        {
+          badge: 'Explicación Simple del Profesor FIN (Termómetro del Mes y Alerta de Tarjeta)',
+          visualTitle: '🎓 Explicación Simple del Profesor FIN + 3 Pasos para Salir de las Deudas',
+          visualDetail: '¡Arriba de todo, el Profesor FIN analiza tus cuentas en lenguaje sencillo, muestra cuánto usaste en Tarjeta (Deuda Futura) y da 3 pasos para salir de deudas!',
+          narration: '¡En la pantalla de Informes Financieros, arriba de todo encuentras la Explicación Simple del Profesor FIN! Él analiza automáticamente cuánto entró, cuánto salió y cuánto pasaste en tarjeta de crédito —recordándote que la tarjeta es deuda futura— y te muestra tres pasos súper fáciles para salir de las deudas.'
+        },
+        {
+          badge: 'Seguimiento de Presupuesto, Costo de Vida y Mapa de Calor (Cuadrícula 2x4)',
+          visualTitle: '📊 Seguimiento de Presupuesto • Análisis de Costo de Vida • Calendario Térmico',
+          visualDetail: 'Elige entre los 8 informes analíticos para comparar Presupuesto Planeado vs. Real, descubrir tu Costo de Vida esencial y ver el Calendario Térmico.',
+          narration: '¡Y justo debajo personalizas los ocho informes visuales: en Seguimiento de Presupuesto ves si respetaste el techo de cada categoría; en Análisis de Costo de Vida descubres cuánto cuesta mantener tu hogar cada mes; y en el Calendario Térmico ves los días económicos en verde y los de mayor gasto en rojo!'
+        }
+      ]
+    },
+    configuracoes: {
+      title: 'Configuración: Perfil, Metas de Subcategorías, Guía Inicial y Canal de Sugerencias',
+      shortLabel: '⚙️ Configuración',
+      scenes: [
+        {
+          badge: 'Pestaña Perfil, Botón Rever Guía Inicial, Tema Visual y 8 Idiomas',
+          visualTitle: '👤 Pestaña Perfil + Botón "✨ Rever Guía Inicial" + Tema Claro/Oscuro',
+          visualDetail: 'En la primera pestaña cambias nombre, foto, teléfono con código de país, eliges Tema Claro/Oscuro, cambias el idioma y puedes reabrir la Guía Inicial.',
+          narration: '¡En la pantalla de Configuración dejas el sistema a tu gusto! Arriba tienes el botón Rever Guía Inicial para repasar los pasos básicos cuando quieras. En la pestaña Perfil actualizas tu nombre, foto, teléfono con código de país y alternas entre Tema Claro, Tema Oscuro y ocho idiomas.'
+        },
+        {
+          badge: 'Pestaña Categorías (Metas $ ⇄ %), Seguridad y Canal de Sugerencias (financasfacil10@gmail.com)',
+          visualTitle: '🏷️ Categorías y Subcategorías (Modo: $ ⇄ %) + 💬 Canal de Sugerencias',
+          visualDetail: '¡Crea categorías y subcategorías con metas en moneda o %, gestiona tu contraseña en Seguridad y envía sugerencias a financasfacil10@gmail.com!',
+          narration: '¡En la pestaña Categorías creas nuevas categorías y subcategorías con metas en dinero o porcentaje usando el botón único de modo! En la pestaña Seguridad cambias tu contraseña, y más abajo en la página tienes nuestro Canal Directo de Sugerencias para enviar tus ideas a financasfacil10@gmail.com.'
+        }
+      ]
+    },
+    fin_quiz: {
+      title: 'Profesor FIN (Análisis en Vivo), Quiz "¿Puedo Gastar?" y Juego de Cartas 3D',
+      shortLabel: '🎮 Quiz y Cartas',
+      scenes: [
+        {
+          badge: 'Profesor FIN en 3 Partes Simples + Análisis Automático de tus Cuentas',
+          visualTitle: '🎓 Parte 1: Tus Cuentas Hoy (Termómetro del Mes + Alerta de Tarjeta)',
+          visualDetail: '¡Al abrir la ayuda de FIN, analiza al instante cuánto ganaste, cuánto gastaste y cuánto pasaste en Tarjeta (Deuda Futura), con letras grandes (A-/A+)!',
+          narration: '¡Cuando haces clic en el Profesor FIN en la esquina de la pantalla, se abre en tres partes súper simples y con letras grandes! En la primera parte, llamada Tus Cuentas Hoy, analizo tus cuentas al instante y te aviso si estás ahorrando o si debes frenar con la tarjeta de crédito, que es una deuda futura.'
+        },
+        {
+          badge: 'Botón Destacado "🍬 ¿Puedo Gastar?" y el Nuevo "🃏 Juego de Cartas" 3D',
+          visualTitle: '🍬 Simulador "¿Puedo Gastar?" + 🃏 Juego de Cartas 3D (Preguntas y Respuestas)',
+          visualDetail: '¡Simula cualquier compra antes de abrir la billetera en ¿Puedo Gastar? y haz clic en Juego de Cartas para girar las 12 cartas 3D y aprender de finanzas!',
+          narration: '¡En el botón amarillo destacado ¿Puedo Gastar?, simulas cualquier compra antes de abrir la billetera para saber si cabe en tu presupuesto! Y haciendo clic en Juego de Cartas, juegas girando doce cartas en tres D con preguntas y respuestas súper fáciles sobre tarjeta de crédito, Reserva de Emergencia, tasa Selic y si rinde más Ahorro o CDB.'
         }
       ]
     }
@@ -458,7 +416,20 @@ const FIN_MULTILINGUAL_REPLACEMENTS = {
     ['Como usar:', 'How to use:'],
     ['Onde fica:', 'Where to find it:'],
     ['Como funciona:', 'How it works:'],
-    ['Dica do FIN:', 'FIN Tip:']
+    ['Dica do FIN:', 'FIN Tip:'],
+    ['Suas Contas Hoje', 'Your Accounts Today'],
+    ['Explicação Simples', 'Simple Explanation'],
+    ['Posso Gastar?', 'Can I Spend?'],
+    ['Jogo de Cards', 'Flashcards Game'],
+    ['Guia Inicial', 'Welcome Guide'],
+    ['Vídeo-Aula', 'Video Lesson'],
+    ['Cartão de Crédito é uma DÍVIDA FUTURA!', 'Credit Card is a FUTURE DEBT!'],
+    ['Cartão de Crédito é uma Dívida Futura!', 'Credit Card is a Future Debt!'],
+    ['Dívida Futura', 'Future Debt'],
+    ['Próxima Dica', 'Next Tip'],
+    ['1. Suas Contas', '1. Your Accounts'],
+    ['2. Dica Simples', '2. Simple Tip'],
+    ['3. Posso Gastar?', '3. Can I Spend?']
   ],
   es: [
     ['Falta preencher o seu Orçamento Mensal deste mês (menu Orçamento).', 'Falta completar tu Presupuesto Mensual de este mes (menú Presupuesto).'],
@@ -499,7 +470,20 @@ const FIN_MULTILINGUAL_REPLACEMENTS = {
     ['Como usar:', 'Cómo usar:'],
     ['Onde fica:', 'Dónde está:'],
     ['Como funciona:', 'Cómo funciona:'],
-    ['Dica do FIN:', 'Consejo de FIN:']
+    ['Dica do FIN:', 'Consejo de FIN:'],
+    ['Suas Contas Hoje', 'Tus Cuentas Hoy'],
+    ['Explicação Simples', 'Explicación Simple'],
+    ['Posso Gastar?', '¿Puedo Gastar?'],
+    ['Jogo de Cards', 'Juego de Cartas'],
+    ['Guia Inicial', 'Guía Inicial'],
+    ['Vídeo-Aula', 'Video-Clase'],
+    ['Cartão de Crédito é uma DÍVIDA FUTURA!', '¡La Tarjeta de Crédito es una DEUDA FUTURA!'],
+    ['Cartão de Crédito é uma Dívida Futura!', '¡La Tarjeta de Crédito es una Deuda Futura!'],
+    ['Dívida Futura', 'Deuda Futura'],
+    ['Próxima Dica', 'Siguiente Consejo'],
+    ['1. Suas Contas', '1. Tus Cuentas'],
+    ['2. Dica Simples', '2. Consejo Simple'],
+    ['3. Posso Gastar?', '3. ¿Puedo Gastar?']
   ]
 };
 

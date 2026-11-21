@@ -848,11 +848,11 @@ const Cartoes = () => {
                                     className="flex justify-between items-center p-3 rounded-lg bg-gray-50 dark:bg-slate-800/60 border border-gray-100 dark:border-slate-800 text-sm"
                                 >
                                     <div>
-                                        <p className="font-semibold">{d.descricao}</p>
+                                        <p className="font-semibold" data-no-translate="true">{d.descricao}</p>
                                         <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-                                            {d.dataCompra ? `Compra: ${formatarData(d.dataCompra)}` : (d.data ? `Data: ${formatarData(d.data)}` : '')}
-                                            {d.categoria ? ` • ${d.categoria}` : ''}
-                                            {d.parcelado ? ` • Parcelado (${d.numeroParcelas}x)` : ''}
+                                            {d.dataCompra ? `${t('Compra')}: ${formatarData(d.dataCompra)}` : (d.data ? `${t('Data')}: ${formatarData(d.data)}` : '')}
+                                            {d.categoria ? ` • ${t(d.categoria)}` : ''}
+                                            {d.parcelado ? ` • (${d.numeroParcelas}x)` : ''}
                                         </p>
                                     </div>
                                     <div className="text-right font-bold text-red-600 dark:text-red-400">

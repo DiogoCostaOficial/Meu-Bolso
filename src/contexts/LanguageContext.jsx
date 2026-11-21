@@ -4890,6 +4890,494 @@ SECTION_HELP_TRANSLATIONS.forEach((row) => {
   PHRASE_MAP[row[0]] = row;
 });
 
+// =========================================================================
+// COBERTURA COMPLETA DO SISTEMA (TABELAS, INDICADORES, MODAIS E PÁGINAS)
+// Ordem dos 7 idiomas: [pt-PT, en, es, it, zh, fr, de]
+// =========================================================================
+const EXTRA_SYSTEM_PHRASES = {
+  // Tabelas de Despesas e Receitas (Colunas, Subtítulos, Badges e Tooltips)
+  'Ações': ['Ações', 'Actions', 'Acciones', 'Azioni', '操作', 'Actions', 'Aktionen'],
+  'AÇÕES': ['AÇÕES', 'ACTIONS', 'ACCIONES', 'AZIONI', '操作', 'ACTIONS', 'AKTIONEN'],
+  'Vencimento': ['Vencimento', 'Due date', 'Vencimiento', 'Scadenza', '到期日', 'Échéance', 'Fälligkeit'],
+  'Vencimento:': ['Vencimento:', 'Due date:', 'Vencimiento:', 'Scadenza:', '到期日:', 'Échéance :', 'Fälligkeit:'],
+  'Data de Vencimento': ['Data de Vencimento', 'Due Date', 'Fecha de Vencimiento', 'Data di Scadenza', '到期日', 'Date d’Échéance', 'Fälligkeitsdatum'],
+  'Data de Vencimento:': ['Data de Vencimento:', 'Due Date:', 'Fecha de Vencimiento:', 'Data di Scadenza:', '到期日:', 'Date d’Échéance :', 'Fälligkeitsdatum:'],
+  'Sem data de vencimento': ['Sem data de vencimento', 'No due date', 'Sin fecha de vencimiento', 'Senza data di scadenza', '无到期日', 'Sans date d’échéance', 'Kein Fälligkeitsdatum'],
+  'Lançamento': ['Lançamento', 'Entry date', 'Registro', 'Registrazione', '登记日', 'Saisie', 'Buchung'],
+  'Lançamento:': ['Lançamento:', 'Entry date:', 'Registro:', 'Registrazione:', '登记日:', 'Saisie :', 'Buchung:'],
+  'Data de Lançamento': ['Data de Lançamento', 'Entry Date', 'Fecha de Registro', 'Data di Registrazione', '登记日期', 'Date de Saisie', 'Buchungsdatum'],
+  'Compra': ['Compra', 'Purchase date', 'Compra', 'Acquisto', '购买日', 'Achat', 'Kaufdatum'],
+  'Compra:': ['Compra:', 'Purchase date:', 'Compra:', 'Acquisto:', '购买日:', 'Achat :', 'Kaufdatum:'],
+  'Fatura': ['Fatura', 'Statement', 'Factura', 'Estratto conto', '账单', 'Facture', 'Abrechnung'],
+  'Fatura:': ['Fatura:', 'Statement:', 'Factura:', 'Estratto conto:', '账单:', 'Facture :', 'Abrechnung:'],
+  'Obs': ['Obs', 'Note', 'Nota', 'Nota', '备注', 'Note', 'Notiz'],
+  'Obs:': ['Obs:', 'Note:', 'Nota:', 'Nota:', '备注:', 'Note :', 'Notiz:'],
+  'Observações...': ['Observações...', 'Notes...', 'Observaciones...', 'Note...', '备注...', 'Notes...', 'Notizen...'],
+  'Parcela': ['Prestação', 'Installment', 'Cuota', 'Rata', '分期', 'Échéance', 'Rate'],
+  'Competência': ['Competência', 'Accrual', 'Competencia', 'Competenza', '归属期', 'Compétence', 'Abrechnungsmonat'],
+  'Competência:': ['Competência:', 'Accrual:', 'Competencia:', 'Competenza:', '归属期:', 'Compétence :', 'Abrechnungsmonat:'],
+  'Apenas DRE': ['Apenas DRE', 'P&L Only', 'Solo Estado de Resultados', 'Solo Conto Economico', '仅计入损益表', 'Compte de Résultat uniq.', 'Nur GuV'],
+  'Não (Apenas DRE)': ['Não (Apenas DRE)', 'No (P&L Only)', 'No (Solo Estado de Resultados)', 'No (Solo Conto Economico)', '否（仅计入损益表）', 'Non (Compte de Résultat uniq.)', 'Nein (Nur GuV)'],
+  'Sim': ['Sim', 'Yes', 'Sí', 'Sì', '是', 'Oui', 'Ja'],
+  'Não': ['Não', 'No', 'No', 'No', '否', 'Non', 'Nein'],
+  'Não alterar': ['Não alterar', 'Do not change', 'No cambiar', 'Non modificare', '不修改', 'Ne pas modifier', 'Nicht ändern'],
+  'Deixe em branco para não alterar': ['Deixe em branco para não alterar', 'Leave blank to keep unchanged', 'Dejar en blanco para no cambiar', 'Lascia vuoto per non modificare', '留空则不修改', 'Laisser vide pour ne pas modifier', 'Leer lassen, um nichts zu ändern'],
+  'Ações Rápidas:': ['Ações Rápidas:', 'Quick Actions:', 'Acciones Rápidas:', 'Azioni Rapide:', '快捷操作：', 'Actions Rapides :', 'Schnellaktionen:'],
+  'Marcar Selecionados como Pago': ['Marcar Selecionados como Pago', 'Mark Selected as Paid', 'Marcar Seleccionados como Pagado', 'Segna Selezionati come Pagato', '将已选项标记为已付', 'Marquer la Sélection comme Payée', 'Ausgewählte als bezahlt markieren'],
+  '✓ Marcar Selecionados como Pago': ['✓ Marcar Selecionados como Pago', '✓ Mark Selected as Paid', '✓ Marcar Seleccionados como Pagado', '✓ Segna Selezionati come Pagato', '✓ 将已选项标记为已付', '✓ Marquer la Sélection comme Payée', '✓ Ausgewählte als bezahlt markieren'],
+  'Excluir Selecionados': ['Eliminar Selecionados', 'Delete Selected', 'Eliminar Seleccionados', 'Elimina Selezionati', '删除已选项', 'Supprimer la Sélection', 'Ausgewählte löschen'],
+  'Aplicar Edição em Massa': ['Aplicar Edição em Massa', 'Apply Bulk Edit', 'Aplicar Edición Masiva', 'Applica Modifica di Massa', '应用批量编辑', 'Appliquer la Modification Groupée', 'Massenbearbeitung anwenden'],
+  'Adicione uma nova despesa ou ajuste os filtros': ['Adicione uma nova despesa ou ajuste os filtros', 'Add a new expense or adjust the filters', 'Agrega un nuevo gasto o ajusta los filtros', 'Aggiungi una nuova spesa o modifica i filtri', '添加新支出或调整筛选条件', 'Ajoutez une nouvelle dépense ou ajustez les filtres', 'Fügen Sie eine neue Ausgabe hinzu oder passen Sie die Filter an'],
+  'Nenhuma despesa encontrada': ['Nenhuma despesa encontrada', 'No expenses found', 'No se encontraron gastos', 'Nessuna spesa trovata', '未找到支出记录', 'Aucune dépense trouvée', 'Keine Ausgaben gefunden'],
+  'Nenhuma receita encontrada': ['Nenhum rendimento encontrado', 'No income found', 'No se encontraron ingresos', 'Nessuna entrata trovata', '未找到收入记录', 'Aucun revenu trouvé', 'Keine Einnahmen gefunden'],
+  'Desativado (filtro por mês ativo)': ['Desativado (filtro por mês ativo)', 'Disabled (month filter active)', 'Desactivado (filtro por mes activo)', 'Disattivato (filtro per mese attivo)', '已禁用（按月筛选已启用）', 'Désactivé (filtre par mois actif)', 'Deaktiviert (Monatsfilter aktiv)'],
+  'Nº Parcelas:': ['Nº Prestações:', 'Installments:', 'Nº Cuotas:', 'N. Rate:', '分期期数：', 'Nb Échéances :', 'Anzahl Raten:'],
+  'Sem cartão vinculado': ['Sem cartão associado', 'No linked card', 'Sin tarjeta vinculada', 'Nessuna carta collegata', '未绑定银行卡', 'Aucune carte liée', 'Keine Karte verknüpft'],
+  'Marcar como Pendente': ['Marcar como Pendente', 'Mark as Pending', 'Marcar como Pendiente', 'Segna come In Sospeso', '标记为待付', 'Marquer comme En Attente', 'Als ausstehend markieren'],
+  'Marcar como Pago': ['Marcar como Pago', 'Mark as Paid', 'Marcar como Pagado', 'Segna come Pagato', '标记为已付', 'Marquer comme Payé', 'Als bezahlt markieren'],
+  '⚡ Pagamento à Vista (Não gera dívida futura):': ['⚡ Pagamento a Pronto (Não gera dívida futura):', '⚡ Immediate Payment (No future debt):', '⚡ Pago al Contado (No genera deuda futura):', '⚡ Pagamento Immediato (Nessun debito futuro):', '⚡ 即时付款（不产生未来债务）：', '⚡ Paiement Comptant (Aucune dette future) :', '⚡ Sofortzahlung (Keine zukünftigen Schulden):'],
+  'Esse valor já sai na hora e você não fica devendo nada na fatura do mês que vem!': ['Esse valor já sai na hora e não fica a dever nada na fatura do próximo mês!', 'This amount is deducted immediately and you won’t owe anything on next month’s statement!', '¡Este valor se descuenta al instante y no quedas debiendo nada en la factura del próximo mes!', 'Questo importo viene addebitato subito e non dovrai nulla sull’estratto conto del mese prossimo!', '该金额即时扣除，下月账单不会产生任何欠款！', 'Ce montant est débité immédiatement et vous ne devrez rien sur la facture du mois prochain !', 'Dieser Betrag wird sofort abgebucht und belastet nicht Ihre Abrechnung im nächsten Monat!'],
+  'Ao usar o cartão': ['Ao usar o cartão', 'By using the card', 'Al usar la tarjeta', 'Usando la carta', '使用银行卡', 'En utilisant la carte', 'Wenn Sie die Karte'],
+  ', você está fazendo uma dívida para pagar depois. Esse valor vai cobrar do seu próximo salário quando a fatura fechar!': [', está a contrair uma dívida para pagar depois. Esse valor será cobrado do seu próximo salário quando a fatura fechar!', ', you are creating a debt to pay later. This amount will be charged from your next paycheck when the statement closes!', ', estás creando una deuda para pagar después. ¡Este valor se cobrará de tu próximo salario cuando cierre la factura!', ', stai creando un debito da pagare in seguito. Questo importo verrà addebitato sul tuo prossimo stipendio alla chiusura dell’estratto conto!', '，意味着您产生了一笔需要日后偿还的债务。账单结算时将从您的下月收入中扣除！', ', vous créez une dette à payer plus tard. Ce montant sera prélevé sur votre prochain salaire à la clôture du relevé !', ' nutzen, gehen Sie eine Zahlungsverpflichtung für später ein. Dieser Betrag wird bei Abrechnung von Ihrem nächsten Gehalt abgezogen!'],
+  '⚠️ Atenção: Passar no Cartão é uma Dívida Futura!': ['⚠️ Atenção: Pagar com Cartão é uma Dívida Futura!', '⚠️ Warning: Charging a Credit Card is Future Debt!', '⚠️ Atención: ¡Pagar con Tarjeta es una Deuda Futura!', '⚠️ Attenzione: Pagare con Carta è un Debito Futuro!', '⚠️ 注意：刷信用卡是一笔未来债务！', '⚠️ Attention : Payer par Carte est une Dette Future !', '⚠️ Achtung: Kreditkartenzahlung ist eine zukünftige Schuld!'],
+  'Selecione uma categoria': ['Selecione uma categoria', 'Select a category', 'Selecciona una categoría', 'Seleziona una categoria', '选择一个类别', 'Sélectionnez une catégorie', 'Kategorie auswählen'],
+  'Selecione uma subcategoria (opcional)': ['Selecione uma subcategoria (opcional)', 'Select a subcategory (optional)', 'Selecciona una subcategoría (opcional)', 'Seleziona una sottocategoria (opzionale)', '选择一个子类别（可选）', 'Sélectionnez une sous-catégorie (optionnel)', 'Unterkategorie auswählen (optional)'],
+  'Selecione': ['Selecione', 'Select', 'Seleccionar', 'Seleziona', '请选择', 'Sélectionner', 'Auswählen'],
+  'ativas': ['ativas', 'active', 'activas', 'attive', '个活跃', 'actives', 'aktiv'],
+  'categorias ativas': ['categorias ativas', 'active categories', 'categorías activas', 'categorie attive', '个活跃类别', 'catégories actives', 'aktive Kategorien'],
+  'subcategorias ativas': ['subcategorias ativas', 'active subcategories', 'subcategorías activas', 'sottocategorie attive', '个活跃子类别', 'sous-catégories actives', 'aktive Unterkategorien'],
+  'Somar ao Orçamento': ['Somar ao Orçamento', 'Include in Budget', 'Sumar al Presupuesto', 'Includi nel Budget', '计入预算', 'Inclure au Budget', 'Zum Budget addieren'],
+  'Somar ao Orçamento e Relatórios': ['Somar ao Orçamento e Relatórios', 'Include in Budget and Reports', 'Sumar al Presupuesto e Informes', 'Includi in Budget e Report', '计入预算和报表', 'Inclure au Budget et aux Rapports', 'In Budget und Berichte einbeziehen'],
+  'Somar ao Orçamento e Relatórios (Desmarque se for apenas saldo anterior ou transferência)': ['Somar ao Orçamento e Relatórios (Desmarque se for apenas saldo anterior ou transferência)', 'Include in Budget and Reports (Uncheck if only prior balance or transfer)', 'Sumar al Presupuesto e Informes (Desmarca si es solo saldo anterior o transferencia)', 'Includi in Budget e Report (Deseleziona se è solo saldo precedente o trasferimento)', '计入预算和报表（如仅为上期结余或内部转账请取消勾选）', 'Inclure au Budget et Rapports (Décocher si solde antérieur ou virement)', 'In Budget und Berichte einbeziehen (Deaktivieren bei Vortrag oder Umbuchung)'],
+  'Parcelar despesa': ['Fracionar despesa', 'Split into installments', 'Dividir en cuotas', 'Rateizza spesa', '分期支出', 'Échelonner la dépense', 'Ausgabe in Raten teilen'],
+  'Número de Parcelas': ['Número de Prestações', 'Number of Installments', 'Número de Cuotas', 'Numero di Rate', '分期期数', 'Nombre d’Échéances', 'Anzahl der Raten'],
+  'Valor de cada parcela:': ['Valor de cada prestação:', 'Amount per installment:', 'Valor de cada cuota:', 'Importo di ogni rata:', '每期金额：', 'Montant de chaque échéance :', 'Betrag pro Rate:'],
+
+  // Indicador de Salvamento (SaveIndicator.jsx)
+  'Salvando...': ['A guardar...', 'Saving...', 'Guardando...', 'Salvataggio...', '保存中...', 'Enregistrement...', 'Speichern...'],
+  'Salvo com sucesso!': ['Guardado com sucesso!', 'Saved successfully!', '¡Guardado con éxito!', 'Salvato con successo!', '保存成功！', 'Enregistré avec succès !', 'Erfolgreich gespeichert!'],
+  'Erro ao salvar': ['Erro ao guardar', 'Error saving', 'Error al guardar', 'Errore durante il salvataggio', '保存出错', 'Erreur d’enregistrement', 'Fehler beim Speichern'],
+  'Tente novamente': ['Tente novamente', 'Please try again', 'Inténtalo de nuevo', 'Riprova', '请重试', 'Veuillez réessayer', 'Bitte erneut versuchen'],
+  'agora mesmo': ['agora mesmo', 'just now', 'ahora mismo', 'proprio ora', '刚刚', 'à l’instant', 'gerade eben'],
+  'Salvo agora mesmo': ['Guardado agora mesmo', 'Saved just now', 'Guardado ahora mismo', 'Salvato proprio ora', '刚刚已保存', 'Enregistré à l’instant', 'Gerade eben gespeichert'],
+
+  // Modais de Escolha de Mês (Vencimento vs. Lançamento) e Edição de Parcelas
+  'Em qual mês este título deve ser inserido?': [
+    'Em que mês este título deve ser inserido?',
+    'In which month should this entry be inserted?',
+    '¿En qué mes debe insertarse este título?',
+    'In quale mese deve essere inserito questo titolo?',
+    '此记录应计入哪个月份？',
+    'Dans quel mois ce titre doit-il être inséré ?',
+    'In welchem Monat soll dieser Eintrag eingefügt werden?'
+  ],
+  'A data de vencimento está em um mês diferente da data de lançamento. Escolha em qual mês deseja alocar este título (a data de lançamento original será preservada no histórico, como em uma compra no cartão):': [
+    'A data de vencimento está num mês diferente da data de lançamento. Escolha em que mês deseja alocar este título (a data de lançamento original será preservada no histórico, como numa compra com cartão):',
+    'The due date is in a different month than the entry date. Choose which month to allocate this entry to (the original entry date will be preserved in the history, just like a credit card purchase):',
+    'La fecha de vencimiento está en un mes diferente a la fecha de registro. Elige en qué mes deseas ubicar este título (la fecha de registro original se conservará en el historial, como en una compra con tarjeta):',
+    'La data di scadenza è in un mese diverso dalla data di registrazione. Scegli in quale mese allocare questo titolo (la data di registrazione originale verrà conservata nello storico, come per un acquisto con carta):',
+    '到期日与登记日不在同一个月。请选择将此记录归入哪个月份（原始登记日期将像信用卡消费一样保留在记录中）：',
+    'La date d’échéance est dans un mois différent de la date de saisie. Choisissez dans quel mois affecter ce titre (la date de saisie d’origine sera conservée dans l’historique, comme pour un achat par carte) :',
+    'Das Fälligkeitsdatum liegt in einem anderen Monat als das Buchungsdatum. Wählen Sie den Monat für diesen Eintrag (das ursprüngliche Buchungsdatum bleibt wie bei einem Kreditkartenkauf erhalten):'
+  ],
+  'Mês de Vencimento / Fatura': [
+    'Mês de Vencimento / Fatura',
+    'Due Date / Statement Month',
+    'Mes de Vencimiento / Factura',
+    'Mese di Scadenza / Estratto Conto',
+    '到期月份 / 账单月',
+    'Mois d’Échéance / Facture',
+    'Fälligkeits- / Abrechnungsmonat'
+  ],
+  'Mês de Lançamento': [
+    'Mês de Lançamento',
+    'Entry Date Month',
+    'Mes de Registro',
+    'Mese di Registrazione',
+    '登记月份',
+    'Mois de Saisie',
+    'Buchungsmonat'
+  ],
+  'Inserir no Mês de Vencimento': [
+    'Inserir no Mês de Vencimento',
+    'Insert in Due Date Month',
+    'Insertar en el Mes de Vencimiento',
+    'Inserisci nel Mese di Scadenza',
+    '计入到期月份',
+    'Insérer dans le Mois d’Échéance',
+    'Im Fälligkeitsmonat einfügen'
+  ],
+  'Inserir no Mês de Lançamento': [
+    'Inserir no Mês de Lançamento',
+    'Insert in Entry Date Month',
+    'Insertar en el Mes de Registro',
+    'Inserisci nel Mese di Registrazione',
+    '计入登记月份',
+    'Insérer dans le Mois de Saisie',
+    'Im Buchungsmonat einfügen'
+  ],
+  'Recomendado (Padrão Cartão/Fatura)': [
+    'Recomendado (Padrão Cartão/Fatura)',
+    'Recommended (Card/Statement Standard)',
+    'Recomendado (Estándar Tarjeta/Factura)',
+    'Consigliato (Standard Carta/Fattura)',
+    '推荐（信用卡/账单标准）',
+    'Recommandé (Standard Carte/Facture)',
+    'Empfohlen (Karten-/Rechnungsstandard)'
+  ],
+  'Mantém a data de lançamento e leva você direto para a fatura do mês escolhido.': [
+    'Mantém a data de lançamento e leva-o diretamente para a fatura do mês escolhido.',
+    'Keeps the entry date and takes you directly to the selected month’s statement.',
+    'Mantiene la fecha de registro y te lleva directamente a la factura del mes elegido.',
+    'Mantiene la data di registrazione e ti porta direttamente all’estratto conto del mese scelto.',
+    '保留登记日期并直接跳转至所选月份账单。',
+    'Conserve la date de saisie et vous redirige directement vers le mois choisi.',
+    'Behält das Buchungsdatum bei und wechselt direkt zum gewählten Abrechnungsmonat.'
+  ],
+  'Edição de Despesa Parcelada': [
+    'Edição de Despesa Fracionada',
+    'Edit Installment Expense',
+    'Edición de Gasto en Cuotas',
+    'Modifica Spesa Rateizzata',
+    '编辑分期支出',
+    'Modification de Dépense Échelonnée',
+    'Ratenzahlung bearbeiten'
+  ],
+  'Deseja aplicar as alterações apenas nesta parcela ou atualizar automaticamente também as outras parcelas deste lançamento?': [
+    'Deseja aplicar as alterações apenas nesta prestação ou atualizar automaticamente também as outras prestações deste lançamento?',
+    'Do you want to apply the changes only to this installment or automatically update the other installments of this entry as well?',
+    '¿Deseas aplicar los cambios solo en esta cuota o actualizar automáticamente también las demás cuotas de este registro?',
+    'Vuoi applicare le modifiche solo a questa rata o aggiornare automaticamente anche le altre rate di questa spesa?',
+    '您希望仅修改当前这一期，还是自动同步更新该笔支出的其他分期？',
+    'Souhaitez-vous appliquer les modifications uniquement à cette échéance ou mettre à jour automatiquement les autres échéances ?',
+    'Möchten Sie die Änderungen nur auf diese Rate anwenden oder automatisch auch die anderen Raten anpassen?'
+  ],
+  'Alterar somente esta parcela': [
+    'Alterar somente esta prestação',
+    'Change only this installment',
+    'Cambiar solo esta cuota',
+    'Modifica solo questa rata',
+    '仅修改当前分期',
+    'Modifier uniquement cette échéance',
+    'Nur diese Rate ändern'
+  ],
+  'A alteração terá efeito apenas na parcela atual, mantendo as demais inalteradas.': [
+    'A alteração terá efeito apenas na prestação atual, mantendo as restantes inalteradas.',
+    'The change will only affect the current installment, leaving the others unchanged.',
+    'El cambio tendrá efecto únicamente en la cuota actual, manteniendo las demás sin cambios.',
+    'La modifica avrà effetto solo sulla rata attuale, lasciando invariate le altre.',
+    '更改仅对当前这一期生效，其他各期保持不变。',
+    'La modification ne s’appliquera qu’à l’échéance actuelle, sans modifier les autres.',
+    'Die Änderung wirkt sich nur auf die aktuelle Rate aus, alle anderen bleiben unverändert.'
+  ],
+  'Sim, alterar também as outras parcelas': [
+    'Sim, alterar também as outras prestações',
+    'Yes, also update the other installments',
+    'Sí, cambiar también las demás cuotas',
+    'Sì, modifica anche le altre rate',
+    '是的，同时自动更新其他分期',
+    'Oui, modifier aussi les autres échéances',
+    'Ja, auch die anderen Raten automatisch anpassen'
+  ],
+  'Ajusta automaticamente as datas e informações das demais parcelas nos meses correspondentes.': [
+    'Ajusta automaticamente as datas e informações das restantes prestações nos meses correspondentes.',
+    'Automatically adjusts the dates and details of the other installments across their corresponding months.',
+    'Ajusta automáticamente las fechas y datos de las demás cuotas en los meses correspondientes.',
+    'Adatta automaticamente le date e i dati delle altre rate nei mesi corrispondenti.',
+    '自动按对应月份顺延并同步更新其余各期的日期和信息。',
+    'Ajuste automatiquement les dates et informations des autres échéances sur les mois correspondants.',
+    'Passt Daten und Details der übrigen Raten in den jeweiligen Monaten automatisch an.'
+  ],
+  'Mês de alocação desta parcela:': [
+    'Mês de alocação desta prestação:',
+    'Allocation month for this installment:',
+    'Mes de asignación de esta cuota:',
+    'Mese di allocazione di questa rata:',
+    '当前分期归属月份：',
+    'Mois d’affectation de cette échéance :',
+    'Zuordnungsmonat dieser Rate:'
+  ],
+
+  // Layout, Header & Navegação
+  'Formas de Pagamento': ['Formas de Pagamento', 'Payment Methods', 'Formas de Pago', 'Metodi di Pagamento', '支付方式', 'Moyens de Paiement', 'Zahlungsmethoden'],
+  'Formas de Pagamento & Cartões': ['Formas de Pagamento & Cartões', 'Payment Methods & Cards', 'Formas de Pago y Tarjetas', 'Metodi di Pagamento e Carte', '支付方式与银行卡', 'Moyens de Paiement & Cartes', 'Zahlungsmethoden & Karten'],
+  'Trocar': ['Trocar', 'Switch', 'Cambiar', 'Cambia', '切换', 'Changer', 'Wechseln'],
+  'Questionário': ['Questionário', 'Quick Setup', 'Cuestionario', 'Questionario', '快速问卷', 'Questionnaire', 'Fragebogen'],
+  '🚀 Questionário': ['🚀 Questionário', '🚀 Quick Setup', '🚀 Cuestionario', '🚀 Questionario', '🚀 快速问卷', '🚀 Questionnaire', '🚀 Fragebogen'],
+  'Guia Inicial': ['Guia Inicial', 'Welcome Guide', 'Guía Inicial', 'Guida Iniziale', '新手指南', 'Guide Initial', 'Startleitfaden'],
+  '✨ Guia Inicial': ['✨ Guia Inicial', '✨ Welcome Guide', '✨ Guía Inicial', '✨ Guida Iniziale', '✨ 新手指南', '✨ Guide Initial', '✨ Startleitfaden'],
+  'Rever Guia Inicial': ['Rever Guia Inicial', 'Review Welcome Guide', 'Revisar Guía Inicial', 'Rivedi Guida Iniziale', '查看新手指南', 'Revoir le Guide Initial', 'Startleitfaden ansehen'],
+  'Jogo de Cards': ['Jogo de Cards', 'Flashcards Game', 'Juego de Cartas', 'Gioco di Carte', '理财问答卡', 'Jeu de Cartes', 'Lernkarten-Spiel'],
+  '🃏 Jogo de Cards': ['🃏 Jogo de Cards', '🃏 Flashcards Game', '🃏 Juego de Cartas', '🃏 Gioco di Carte', '🃏 理财问答卡', '🃏 Jeu de Cartes', '🃏 Lernkarten-Spiel'],
+  'Vídeo-Aula': ['Vídeo-Aula', 'Video Tutorial', 'Video Tutorial', 'Video Lezione', '视频教程', 'Tutoriel Vidéo', 'Video-Tutorial'],
+  '🎬 Vídeo-Aula': ['🎬 Vídeo-Aula', '🎬 Video Tutorial', '🎬 Video Tutorial', '🎬 Video Lezione', '🎬 视频教程', '🎬 Tutoriel Vidéo', '🎬 Video-Tutorial'],
+  'Videoaulas desta Tela': ['Videoaulas deste Ecrã', 'Video Tutorials for This Screen', 'Video Tutoriales de esta Pantalla', 'Video Lezioni di questa Schermata', '本页视频教程', 'Tutoriels Vidéo de cet Écran', 'Video-Tutorials für diese Seite'],
+
+  // Dashboard, DRE, Orçamento, Cartões, Relatórios, Backup, Configurações
+  'A história completa do seu dinheiro no mês — simples, clara e sem duplicidades': [
+    'A história completa do seu dinheiro no mês — simples, clara e sem duplicidades',
+    'The complete story of your money this month — simple, clear, and duplicate-free',
+    'La historia completa de tu dinero en el mes — simple, clara y sin duplicidades',
+    'La storia completa del tuo denaro nel mese — semplice, chiara e senza duplicazioni',
+    '本月资金全貌——简单、清晰、无重复计算',
+    'L’histoire complète de votre argent ce mois-ci — simple, claire et sans doublons',
+    'Die ganze Geschichte Ihres Geldes im Monat — einfach, klar und ohne Dopplungen'
+  ],
+  'Transferir Conta ⇄ Reserva': ['Transferir Conta ⇄ Reserva', 'Transfer Account ⇄ Reserve', 'Transferir Cuenta ⇄ Reserva', 'Trasferisci Conto ⇄ Riserva', '账户 ⇄ 储备金互转', 'Transférer Compte ⇄ Réserve', 'Konto ⇄ Reserve umbuchen'],
+  'Importar Planilha': ['Importar Folha de Cálculo', 'Import Spreadsheet', 'Importar Planilla', 'Importa Foglio di Calcolo', '导入表格', 'Importer un Tableur', 'Tabelle importieren'],
+  '💰 Sobrou do Mês Anterior': ['💰 Sobrou do Mês Anterior', '💰 Left Over from Last Month', '💰 Sobró del Mes Anterior', '💰 Avanzato dal Mese Precedente', '💰 上月结余', '💰 Reste du Mois Précédent', '💰 Übertrag vom Vormonat'],
+  'Seu Caixa Livre (Capital de Giro)': ['O Seu Caixa Livre (Capital Circulante)', 'Your Free Cash (Working Capital)', 'Tu Caja Libre (Capital de Trabajo)', 'La Tua Liquidità Libera (Capitale Circolante)', '您的自由现金（流动资金）', 'Votre Trésorerie Libre (Fonds de Roulement)', 'Ihre freie Liquidität (Betriebskapital)'],
+  'Ajustar': ['Ajustar', 'Adjust', 'Ajustar', 'Regola', '调整', 'Ajuster', 'Anpassen'],
+  'Transportado automaticamente sem inflar receitas': ['Transportado automaticamente sem inflacionar rendimentos', 'Carried over automatically without inflating income', 'Transportado automáticamente sin inflar ingresos', 'Riportato automaticamente senza gonfiare le entrate', '自动结转，不虚增本月收入', 'Reporté automatiquement sans gonfler les revenus', 'Automatisch übertragen ohne Einnahmen aufzublähen'],
+  'Valor ajustado manualmente para este mês': ['Valor ajustado manualmente para este mês', 'Manually adjusted amount for this month', 'Valor ajustado manualmente para este mes', 'Importo modificato manualmente per questo mese', '本月手动调整金额', 'Montant ajusté manuellement pour ce mois', 'Für diesen Monat manuell angepasster Betrag'],
+  '📈 Entrou Este Mês': ['📈 Entrou Este Mês', '📈 Came In This Month', '📈 Entró Este Mes', '📈 Entrate di Questo Mese', '📈 本月收入', '📈 Entrées ce Mois-ci', '📈 Einnahmen diesen Monat'],
+  'Salário + Adiantamento + Extras Reais': ['Salário + Adiantamento + Extras Reais', 'Salary + Advance + Real Extras', 'Salario + Adelanto + Extras Reales', 'Stipendio + Anticipo + Extra Reali', '工资 + 预支 + 实际额外收入', 'Salaire + Acompte + Extras Réels', 'Gehalt + Vorschuss + Echte Extras'],
+  'Renda pura do mês (sem duplicar sobra anterior)': ['Rendimento puro do mês (sem duplicar sobra anterior)', 'Pure monthly income (without duplicating prior carryover)', 'Ingreso puro del mes (sin duplicar sobrante anterior)', 'Reddito puro del mese (senza duplicare l’avanzo precedente)', '本月纯收入（不重复计算上月结余）', 'Revenu pur du mois (sans dupliquer le report antérieur)', 'Reines Monatseinkommen (ohne Übertrag doppelt zu zählen)'],
+  '📉 Saiu Este Mês': ['📉 Saiu Este Mês', '📉 Went Out This Month', '📉 Salió Este Mes', '📉 Uscite di Questo Mese', '📉 本月支出', '📉 Sorties ce Mois-ci', '📉 Ausgaben diesen Monat'],
+  'Contas Fixas, Faturas e Gastos': ['Contas Fixas, Faturas e Gastos', 'Fixed Bills, Statements, and Spending', 'Cuentas Fijas, Facturas y Gastos', 'Conti Fissi, Estratti Conto e Spese', '固定账单、信用卡账单与日常开销', 'Charges Fixes, Factures et Dépenses', 'Fixkosten, Abrechnungen und Ausgaben'],
+  '🟢 Disponível no Caixa Hoje': ['🟢 Disponível em Caixa Hoje', '🟢 Available Cash Today', '🟢 Disponible en Caja Hoy', '🟢 Disponibile in Cassa Oggi', '🟢 今日可用现金', '🟢 Disponible en Caisse Aujourd’hui', '🟢 Heute verfügbare Liquidität'],
+  'Fôlego real somando seu Capital de Giro': ['Fôlego real somando o seu Capital Circulante', 'Real breathing room including your Working Capital', 'Margen real sumando tu Capital de Trabajo', 'Margine reale sommando il tuo Capitale Circolante', '加上流动资金后的真实可用空间', 'Marge réelle incluant votre Fonds de Roulement', 'Realer Spielraum inklusive Betriebskapital'],
+  'Performance da Renda no Mês': ['Desempenho do Rendimento no Mês', 'Monthly Income Performance', 'Rendimiento del Ingreso en el Mes', 'Performance del Reddito nel Mese', '本月收支表现', 'Performance du Revenu ce Mois-ci', 'Einkommens-Performance im Monat'],
+  'Excedeu a meta': ['Excedeu a meta', 'Exceeded goal', 'Superó la meta', 'Obiettivo superato', '超出目标', 'Objectif dépassé', 'Ziel überschritten'],
+  'Próximo do limite': ['Próximo do limite', 'Near limit', 'Cerca del límite', 'Vicino al limite', '接近限额', 'Proche de la limite', 'Nahe am Limit'],
+  'Dentro da meta': ['Dentro da meta', 'Within goal', 'Dentro de la meta', 'Entro l’obiettivo', '在目标范围内', 'Dans l’objectif', 'Im Zielbereich'],
+  'Gasto': ['Gasto', 'Spent', 'Gastado', 'Speso', '已花费', 'Dépensé', 'Ausgegeben'],
+  'Evolução Mensal (Fluxo de Caixa Real)': ['Evolução Mensal (Fluxo de Caixa Real)', 'Monthly Trend (Real Cash Flow)', 'Evolución Mensual (Flujo de Caja Real)', 'Evoluzione Mensile (Flusso di Cassa Reale)', '月度趋势（真实资金流）', 'Évolution Mensuelle (Flux de Trésorerie Réel)', 'Monatliche Entwicklung (Realer Cashflow)'],
+  'Receitas Reais vs Despesas nos últimos 6 meses': ['Rendimentos Reais vs Despesas nos últimos 6 meses', 'Real Income vs Expenses over the last 6 months', 'Ingresos Reales vs Gastos en los últimos 6 meses', 'Entrate Reali vs Spese negli ultimi 6 mesi', '近 6 个月真实收入与支出对比', 'Revenus Réels vs Dépenses sur les 6 derniers mois', 'Reale Einnahmen vs. Ausgaben der letzten 6 Monate'],
+  'Distribuição de Gastos': ['Distribuição de Gastos', 'Spending Distribution', 'Distribución de Gastos', 'Distribuzione delle Spese', '支出分布', 'Répartition des Dépenses', 'Ausgabenverteilung'],
+  'Gastos por Categoria': ['Gastos por Categoria', 'Spending by Category', 'Gastos por Categoría', 'Spese per Categoria', '各类别支出', 'Dépenses par Catégorie', 'Ausgaben nach Kategorie'],
+  'Sem dados de despesas para este ano': ['Sem dados de despesas para este ano', 'No expense data for this year', 'Sin datos de gastos para este año', 'Nessun dato di spesa per quest’anno', '本年度暂无支出数据', 'Aucune donnée de dépense pour cette année', 'Keine Ausgabendaten für dieses Jahr'],
+  'Lembrete do Dia': ['Lembrete do Dia', 'Daily Reminder', 'Recordatorio del Día', 'Promemoria del Giorno', '今日提醒', 'Rappel du Jour', 'Tageserinnerung'],
+  'Registro Rápido': ['Registo Rápido', 'Quick Entry', 'Registro Rápido', 'Registrazione Rapida', '快速记账', 'Saisie Rapide', 'Schnellerfassung'],
+  'Você teve alguma entrada ou saída hoje? Anotar agora leva menos de 30 segundos!': ['Teve alguma entrada ou saída hoje? Registar agora demora menos de 30 segundos!', 'Did you have any income or expense today? Logging it now takes under 30 seconds!', '¿Tuviste algún ingreso o gasto hoy? ¡Anotarlo ahora toma menos de 30 segundos!', 'Hai avuto entrate o uscite oggi? Annotarle ora richiede meno di 30 secondi!', '今天有收入或支出吗？现在记一笔只需不到30秒！', 'Avez-vous eu une entrée ou une sortie aujourd’hui ? La noter prend moins de 30 secondes !', 'Hatten Sie heute Einnahmen oder Ausgaben? Das Eintragen dauert keine 30 Sekunden!'],
+  '+ Entrada': ['+ Entrada', '+ Income', '+ Ingreso', '+ Entrata', '+ 记收入', '+ Entrée', '+ Einnahme'],
+  '- Saída': ['- Saída', '- Expense', '- Gasto', '- Uscita', '- 记支出', '- Sortie', '- Ausgabe'],
+  'Modo Iniciante Ativo': ['Modo Iniciante Ativo', 'Beginner Mode Active', 'Modo Principiante Activo', 'Modalità Principiante Attiva', '初学者模式已开启', 'Mode Débutant Actif', 'Anfängermodus Aktiv'],
+  'Foco no Essencial': ['Foco no Essencial', 'Focus on Essentials', 'Enfoque en lo Esencial', 'Focus sull’Essenziale', '专注核心记账', 'Priorité à l’Essentiel', 'Fokus auf das Wesentliche'],
+  'Registrar Entrada': ['Registar Entrada', 'Log Income', 'Registrar Ingreso', 'Registra Entrata', '记录收入', 'Enregistrer une Entrée', 'Einnahme erfassen'],
+  'Registrar Saída': ['Registar Saída', 'Log Expense', 'Registrar Gasto', 'Registra Uscita', '记录支出', 'Enregistrer une Sortie', 'Ausgabe erfassen'],
+  'TOTAL ANUAL': ['TOTAL ANUAL', 'ANNUAL TOTAL', 'TOTAL ANUAL', 'TOTALE ANNUALE', '年度总计', 'TOTAL ANNUEL', 'JAHRESSUMME'],
+  'TOTAL': ['TOTAL', 'TOTAL', 'TOTAL', 'TOTALE', '总计', 'TOTAL', 'GESAMT'],
+  'TOTAL GERAL': ['TOTAL GERAL', 'GRAND TOTAL', 'TOTAL GENERAL', 'TOTALE GENERALE', '总计', 'TOTAL GÉNÉRAL', 'GESAMTSUMME'],
+  '💵 Dinheiro': ['💵 Dinheiro', '💵 Cash', '💵 Efectivo', '💵 Contanti', '💵 现金', '💵 Espèces', '💵 Bargeld'],
+  'Dinheiro': ['Dinheiro', 'Cash', 'Efectivo', 'Contanti', '现金', 'Espèces', 'Bargeld'],
+  'FIXO': ['FIXO', 'DEFAULT', 'FIJO', 'FISSO', '默认固定', 'FIXE', 'FEST'],
+  'À Vista (Saída Imediata)': ['A Pronto (Saída Imediata)', 'Immediate Debit (No Statement)', 'Al Contado (Salida Inmediata)', 'Immediato (Uscita Immediata)', '即时扣款（无账单）', 'Comptant (Débit Immédiat)', 'Sofortzahlung (Direktabzug)'],
+  '⚡ À Vista (Sem Fatura)': ['⚡ A Pronto (Sem Fatura)', '⚡ Immediate (No Statement)', '⚡ Al Contado (Sin Factura)', '⚡ Immediato (Senza Fattura)', '⚡ 即时付款（无账单）', '⚡ Comptant (Sans Facture)', '⚡ Sofortzahlung (Ohne Abrechnung)'],
+  'Gera Fatura Futura (D+30)': ['Gera Fatura Futura (D+30)', 'Generates Future Statement (D+30)', 'Genera Factura Futura (D+30)', 'Genera Estratto Conto Futuro (G+30)', '生成未来账单 (D+30)', 'Génère une Facture Future (J+30)', 'Erzeugt künftige Abrechnung (T+30)'],
+  'Saída Imediata do Caixa (D+0)': ['Saída Imediata do Caixa (D+0)', 'Immediate Cash Outflow (D+0)', 'Salida Inmediata de Caja (D+0)', 'Uscita Immediata di Cassa (G+0)', '即时现金支出 (D+0)', 'Sortie Immédiate de Trésorerie (J+0)', 'Sofortiger Mittelabfluss (T+0)'],
+  'Adicionar rápido:': ['Adicionar rápido:', 'Quick add:', 'Agregar rápido:', 'Aggiunta rapida:', '快速添加：', 'Ajout rapide :', 'Schnell hinzufügen:'],
+  '1. Cartões de Crédito (Faturas Futuras)': ['1. Cartões de Crédito (Faturas Futuras)', '1. Credit Cards (Future Statements)', '1. Tarjetas de Crédito (Facturas Futuras)', '1. Carte di Credito (Estratti Conto Futuri)', '1. 信用卡（未来账单）', '1. Cartes de Crédit (Factures Futures)', '1. Kreditkarten (Künftige Abrechnungen)'],
+  'Cartões com data de vencimento fixa. O rodapé mostra exatamente quanto você terá que pagar de fatura em cada mês.': ['Cartões com data de vencimento fixa. O rodapé mostra exatamente quanto terá de pagar de fatura em cada mês.', 'Cards with a fixed due date. The footer shows exactly how much you will need to pay on your statement each month.', 'Tarjetas con fecha de vencimiento fija. El pie de tabla muestra exactamente cuánto tendrás que pagar de factura cada mes.', 'Carte con data di scadenza fissa. Il piè di pagina mostra esattamente quanto dovrai pagare di estratto conto ogni mese.', '具有固定还款日的信用卡。底部汇总显示您每月需要偿还的账单总额。', 'Cartes à échéance fixe. Le pied de tableau indique exactement le montant de facture à payer chaque mois.', 'Karten mit festem Fälligkeitstag. Die Fußzeile zeigt genau, wie viel Sie jeden Monat bezahlen müssen.'],
+  'CARTÃO DE CRÉDITO': ['CARTÃO DE CRÉDITO', 'CREDIT CARD', 'TARJETA DE CRÉDITO', 'CARTA DI CREDITO', '信用卡', 'CARTE DE CRÉDITO', 'KREDITKARTE'],
+  'TOTAL FATURAS A PAGAR': ['TOTAL FATURAS A PAGAR', 'TOTAL STATEMENTS DUE', 'TOTAL FACTURAS A PAGAR', 'TOTALE FATTURE DA PAGARE', '应付账单总计', 'TOTAL FACTURES À PAYER', 'SUMME FÄLLIGER ABRECHNUNGEN'],
+  '2. À Vista, Débito & Benefícios (Saída Imediata)': ['2. A Pronto, Débito & Benefícios (Saída Imediata)', '2. Cash, Debit & Benefits (Immediate Outflow)', '2. Al Contado, Débito y Beneficios (Salida Inmediata)', '2. Contanti, Debito e Benefit (Uscita Immediata)', '2. 现金、借记卡与福利卡（即时扣款）', '2. Comptant, Débit & Avantages (Sortie Immédiate)', '2. Bargeld, Debit & Vales (Sofortabzug)'],
+  'PIX, Cartão de Débito, Dinheiro e Vale Refeição/Alimentação. Apenas informativo de quanto foi movimentado — já descontado da conta no ato.': ['MB WAY, Cartão de Débito, Dinheiro e Cartão Refeição. Apenas informativo de quanto foi movimentado — já descontado da conta no ato.', 'Instant Transfer, Debit Card, Cash, and Meal Vouchers. Informational summary of what was spent — already deducted immediately.', 'Transferencia, Tarjeta de Débito, Efectivo y Vales. Solo informativo de cuánto se movió — ya descontado de la cuenta en el acto.', 'Bonifico istantaneo, Carta di Debito, Contanti e Buoni Pasto. Solo informativo di quanto movimentato — già addebitato subito.', '即时转账、借记卡、现金及餐补卡。仅用于统计流水金额——消费时已即时从账户扣除。', 'Virement instantané, Carte de Débit, Espèces et Titres-Restaurant. Informatif des montants utilisés — déjà débités sur-le-champ.', 'Sofortüberweisung, Debitkarte, Bargeld und Essensgutscheine. Nur zur Übersicht — Betrag wurde bereits sofort abgebucht.'],
+  'FORMA À VISTA / VALE': ['FORMA A PRONTO / VALE', 'CASH / DEBIT / VOUCHER', 'FORMA AL CONTADO / VALE', 'CONTANTI / DEBITO / BUONO', '即时支付 / 福利卡', 'MOYEN COMPTANT / TITRE', 'SOFORTZAHLUNG / GUTSCHEIN'],
+  'TOTAL PAGO À VISTA': ['TOTAL PAGO A PRONTO', 'TOTAL PAID IMMEDIATELY', 'TOTAL PAGADO AL CONTADO', 'TOTALE PAGATO IN CONTANTI', '即时支付总计', 'TOTAL PAYÉ COMPTANT', 'SUMME SOFORTZAHLUNGEN'],
+  '+ Cartão de Crédito': ['+ Cartão de Crédito', '+ Credit Card', '+ Tarjeta de Crédito', '+ Carta di Credito', '+ 信用卡', '+ Carte de Crédit', '+ Kreditkarte'],
+  '+ PIX / Débito / Vale': ['+ Débito / Vale / Pronto', '+ Instant / Debit / Voucher', '+ Débito / Vale / Contado', '+ Debito / Buono / Contanti', '+ 借记卡 / 即时支付', '+ Débit / Titre / Comptant', '+ Debit / Gutschein / Bar'],
+  'Salvar Alterações': ['Guardar Alterações', 'Save Changes', 'Guardar Cambios', 'Salva Modifiche', '保存更改', 'Enregistrer les Modifications', 'Änderungen speichern'],
+  'Soma exclusiva dos cartões de crédito com vencimento': ['Soma exclusiva dos cartões de crédito com vencimento', 'Exclusive sum of credit cards with due dates', 'Suma exclusiva de las tarjetas de crédito con vencimiento', 'Somma esclusiva delle carte di credito con scadenza', '仅汇总有还款日的信用卡账单', 'Somme exclusive des cartes de crédit à échéance', 'Exklusive Summe der Kreditkarten mit Fälligkeit'],
+  'PIX, Débito e Ticket já descontados no ato (não é dívida futura)': ['Débito, Dinheiro e Vales já descontados no ato (não é dívida futura)', 'Instant, Debit, and Vouchers already deducted immediately (not future debt)', 'Débito, Efectivo y Vales ya descontados en el acto (no es deuda futura)', 'Debito, Contanti e Buoni già addebitati subito (non è debito futuro)', '即时支付、借记卡和餐券已在消费时扣除（非未来债务）', 'Débit, Espèces et Titres déjà débités sur-le-champ (pas une dette future)', 'Sofortzahlung, Debit und Gutscheine bereits direkt abgezogen (keine künftige Schuld)'],
+  '📌 Por que separamos os totais?': ['📌 Porque separamos os totais?', '📌 Why do we separate the totals?', '📌 ¿Por qué separamos los totales?', '📌 Perché separiamo i totali?', '📌 为什么要分开统计总额？', '📌 Pourquoi séparer les totaux ?', '📌 Warum trennen wir die Summen?'],
+  'Demonstração do Resultado do Exercício (DRE)': ['Demonstração de Resultados do Exercício (DRE)', 'Profit & Loss Statement (P&L)', 'Estado de Resultados (DRE)', 'Conto Economico (P&L)', '损益表 (DRE)', 'Compte de Résultat (P&L)', 'Gewinn- und Verlustrechnung (GuV)'],
+  'Trimestral': ['Trimestral', 'Quarterly', 'Trimestral', 'Trimestrale', '季度', 'Trimestriel', 'Vierteljährlich'],
+  'Trimestre': ['Trimestre', 'Quarter', 'Trimestre', 'Trimestre', '季度', 'Trimestre', 'Quartal'],
+  '1º Trimestre': ['1º Trimestre', '1st Quarter', '1º Trimestre', '1º Trimestre', '第一季度', '1er Trimestre', '1. Quartal'],
+  '2º Trimestre': ['2º Trimestre', '2nd Quarter', '2º Trimestre', '2º Trimestre', '第二季度', '2e Trimestre', '2. Quartal'],
+  '3º Trimestre': ['3º Trimestre', '3rd Quarter', '3º Trimestre', '3º Trimestre', '第三季度', '3e Trimestre', '3. Quartal'],
+  '4º Trimestre': ['4º Trimestre', '4th Quarter', '4º Trimestre', '4º Trimestre', '第四季度', '4e Trimestre', '4. Quartal'],
+  '1º Trim': ['1º Trim', 'Q1', '1º Trim', '1º Trim', '第1季度', 'T1', 'Q1'],
+  '2º Trim': ['2º Trim', 'Q2', '2º Trim', '2º Trim', '第2季度', 'T2', 'Q2'],
+  '3º Trim': ['3º Trim', 'Q3', '3º Trim', '3º Trim', '第3季度', 'T3', 'Q3'],
+  '4º Trim': ['4º Trim', 'Q4', '4º Trim', '4º Trim', '第4季度', 'T4', 'Q4'],
+  'Lucro': ['Lucro', 'Profit', 'Ganancia', 'Utile', '盈余', 'Bénéfice', 'Gewinn'],
+  'Prejuízo': ['Prejuízo', 'Loss', 'Pérdida', 'Perdita', '亏损', 'Perte', 'Verlust'],
+  'Lucro/Prejuízo': ['Lucro/Prejuízo', 'Profit/Loss', 'Ganancia/Pérdida', 'Utile/Perdita', '盈亏', 'Bénéfice/Perte', 'Gewinn/Verlust'],
+  'Margem': ['Margem', 'Margin', 'Margen', 'Margine', '利润率', 'Marge', 'Marge'],
+  'Margem (%)': ['Margem (%)', 'Margin (%)', 'Margen (%)', 'Margine (%)', '利润率 (%)', 'Marge (%)', 'Marge (%)'],
+  'Nenhuma receita encontrada para o período selecionado': ['Nenhum rendimento encontrado para o período selecionado', 'No income found for the selected period', 'No se encontraron ingresos para el período seleccionado', 'Nessuna entrata trovata per il periodo selezionato', '所选期间未找到收入记录', 'Aucun revenu trouvé pour la période sélectionnée', 'Keine Einnahmen für den ausgewählten Zeitraum gefunden'],
+  'Nenhuma despesa encontrada para o período selecionado': ['Nenhuma despesa encontrada para o período selecionado', 'No expenses found for the selected period', 'No se encontraron gastos para el período seleccionado', 'Nessuna spesa trovata per il periodo selezionato', '所选期间未找到支出记录', 'Aucune dépense trouvée pour la période sélectionnée', 'Keine Ausgaben für den ausgewählten Zeitraum gefunden'],
+  'Comparativo dos Últimos 5 Anos': ['Comparativo dos Últimos 5 Anos', 'Last 5 Years Comparison', 'Comparativo de los Últimos 5 Años', 'Confronto degli Ultimi 5 Anni', '近 5 年对比', 'Comparatif des 5 Dernières Années', 'Vergleich der letzten 5 Jahre'],
+  'Configuração de Renda': ['Configuração de Rendimento', 'Income Setup', 'Configuración de Ingresos', 'Configurazione Reddito', '收入设置', 'Configuration du Revenu', 'Einkommenseinstellung'],
+  'Renda Prevista': ['Rendimento Previsto', 'Expected Income', 'Ingreso Previsto', 'Reddito Previsto', '预计收入', 'Revenu Prévu', 'Erwartetes Einkommen'],
+  'Dívidas (a serem abatidas da renda)': ['Dívidas (a abater ao rendimento)', 'Debts (to be deducted from income)', 'Deudas (a descontar del ingreso)', 'Debiti (da detrarre dal reddito)', '债务（从收入中优先扣除）', 'Dettes (à déduire du revenu)', 'Schulden (vom Einkommen abzuziehen)'],
+  'Renda Real Disponível': ['Rendimento Real Disponível', 'Available Real Income', 'Ingreso Real Disponible', 'Reddito Reale Disponibile', '实际可用收入', 'Revenu Réel Disponible', 'Verfügbares Realeinkommen'],
+  'Renda Real Disponível:': ['Rendimento Real Disponível:', 'Available Real Income:', 'Ingreso Real Disponible:', 'Reddito Reale Disponibile:', '实际可用收入：', 'Revenu Réel Disponible :', 'Verfügbares Realeinkommen:'],
+  'Resetar': ['Repor', 'Reset', 'Restablecer', 'Ripristina', '重置', 'Réinitialiser', 'Zurücksetzen'],
+  'Replicar Meses': ['Replicar Meses', 'Copy to Months', 'Replicar Meses', 'Replica Mesi', '复制到其他月份', 'Répliquer sur d’autres Mois', 'Auf Monate kopieren'],
+  'Modo': ['Modo', 'Mode', 'Modo', 'Modalità', '模式', 'Mode', 'Modus'],
+  'Disponível': ['Disponível', 'Available', 'Disponible', 'Disponibile', '可用余额', 'Disponible', 'Verfügbar'],
+  'Já Configurado': ['Já Configurado', 'Already Allocated', 'Ya Configurado', 'Già Configurato', '已分配', 'Déjà Configuré', 'Bereits zugewiesen'],
+  'Igualar Teto': ['Igualar Teto', 'Match Cap', 'Igualar Tope', 'Allinea Tetto', '匹配上限', 'Égaliser le Plafond', 'Obergrenze anpassen'],
+  'Limpar': ['Limpar', 'Clear', 'Limpiar', 'Pulisci', '清除', 'Effacer', 'Leeren'],
+  'Limpar Filtros': ['Limpar Filtros', 'Clear Filters', 'Limpiar Filtros', 'Cancella Filtri', '清除筛选', 'Effacer les Filtres', 'Filter zurücksetzen'],
+  'Filtros': ['Filtros', 'Filters', 'Filtros', 'Filtri', '筛选条件', 'Filtres', 'Filter'],
+  'Todas as categorias': ['Todas as categorias', 'All categories', 'Todas las categorías', 'Tutte le categorie', '所有类别', 'Toutes les catégories', 'Alle Kategorien'],
+  'Todas as subcategorias': ['Todas as subcategorias', 'All subcategories', 'Todas las subcategorías', 'Tutte le sottocategorie', '所有子类别', 'Toutes les sous-catégories', 'Alle Unterkategorien'],
+  'Todos os Status': ['Todos os Estados', 'All Statuses', 'Todos los Estados', 'Tutti gli Stati', '所有状态', 'Tous les Statuts', 'Alle Status'],
+  'Data Início': ['Data de Início', 'Start Date', 'Fecha de Inicio', 'Data Inizio', '开始日期', 'Date de Début', 'Startdatum'],
+  'Data Fim': ['Data de Fim', 'End Date', 'Fecha de Fin', 'Data Fine', '结束日期', 'Date de Fin', 'Enddatum'],
+  'Subcategoria': ['Subcategoria', 'Subcategory', 'Subcategoría', 'Sottocategoria', '子类别', 'Sous-catégorie', 'Unterkategorie'],
+  'Subcategorias': ['Subcategorias', 'Subcategories', 'Subcategorías', 'Sottocategorie', '子类别', 'Sous-catégories', 'Unterkategorien'],
+  'Categorias': ['Categorias', 'Categories', 'Categorías', 'Categorie', '类别', 'Catégories', 'Kategorien'],
+  'Lista de Despesas': ['Lista de Despesas', 'Expense List', 'Lista de Gastos', 'Elenco Spese', '支出列表', 'Liste des Dépenses', 'Ausgabenliste'],
+  'Status de Pagamento': ['Estado de Pagamento', 'Payment Status', 'Estado de Pago', 'Stato del Pagamento', '付款状态', 'Statut de Paiement', 'Zahlungsstatus'],
+  'Data de Vencimento (opcional)': ['Data de Vencimento (opcional)', 'Due Date (optional)', 'Fecha de Vencimiento (opcional)', 'Data di Scadenza (opzionale)', '到期日（可选）', 'Date d’Échéance (optionnel)', 'Fälligkeitsdatum (optional)'],
+  'Observações (opcional)': ['Observações (opcional)', 'Notes (optional)', 'Observaciones (opcional)', 'Note (opzionale)', '备注（可选）', 'Notes (optionnel)', 'Notizen (optional)'],
+  'Observações (Opcional)': ['Observações (Opcional)', 'Notes (Optional)', 'Observaciones (Opcional)', 'Note (Opzionale)', '备注（可选）', 'Notes (Optionnel)', 'Notizen (Optional)'],
+  'Forma de Pagamento / Cartão (opcional)': ['Forma de Pagamento / Cartão (opcional)', 'Payment Method / Card (optional)', 'Forma de Pago / Tarjeta (opcional)', 'Metodo di Pagamento / Carta (opzionale)', '支付方式 / 银行卡（可选）', 'Moyen de Paiement / Carte (optionnel)', 'Zahlungsmethode / Karte (optional)'],
+  'Nenhum (Conta Corrente / Não vinculado)': ['Nenhum (Conta à Ordem / Não associado)', 'None (Checking Account / Unlinked)', 'Ninguno (Cuenta Corriente / No vinculado)', 'Nessuno (Conto Corrente / Non collegato)', '无（活期账户 / 未绑定）', 'Aucun (Compte Courant / Non lié)', 'Keine (Girokonto / Nicht verknüpft)'],
+  '💳 Cartões de Crédito (Fatura Futura)': ['💳 Cartões de Crédito (Fatura Futura)', '💳 Credit Cards (Future Statement)', '💳 Tarjetas de Crédito (Factura Futura)', '💳 Carte di Credito (Estratto Conto Futuro)', '💳 信用卡（未来账单）', '💳 Cartes de Crédit (Facture Future)', '💳 Kreditkarten (Künftige Abrechnung)'],
+  '⚡ À Vista, PIX, Débito e Vales (Pago na Hora)': ['⚡ A Pronto, Débito e Vales (Pago na Hora)', '⚡ Cash, Instant, Debit & Vouchers (Paid Immediately)', '⚡ Al Contado, Débito y Vales (Pagado al Instante)', '⚡ Contanti, Debito e Buoni (Pagato Subito)', '⚡ 现金、借记卡与即时支付（当场结清）', '⚡ Comptant, Débit et Titres (Payé sur-le-champ)', '⚡ Bargeld, Debit & Gutscheine (Sofort bezahlt)'],
+  'Recorrente': ['Recorrente', 'Recurring', 'Recurrente', 'Ricorrente', '定期重复', 'Récurrent', 'Wiederkehrend'],
+  'Fora da Renda do Mês': ['Fora do Rendimento do Mês', 'Excluded from Monthly Income', 'Fuera del Ingreso del Mes', 'Escluso dal Reddito del Mese', '不计入本月收入', 'Hors Revenu du Mois', 'Nicht im Monatseinkommen'],
+  'Saldo Anterior / Transferência (Não soma na Renda)': ['Saldo Anterior / Transferência (Não soma no Rendimento)', 'Prior Balance / Transfer (Not added to Income)', 'Saldo Anterior / Transferencia (No suma al Ingreso)', 'Saldo Precedente / Trasferimento (Non sommato al Reddito)', '上期结余 / 内部转账（不计入收入）', 'Solde Antérieur / Virement (Non ajouté au Revenu)', 'Vortrag / Umbuchung (Zählt nicht zum Einkommen)'],
+
+  // Categorias e Subcategorias Padrão do Sistema
+  'Despesas Fixas': ['Despesas Fixas', 'Fixed Expenses', 'Gastos Fijos', 'Spese Fisse', '固定支出', 'Dépenses Fixes', 'Fixkosten'],
+  'Lazer': ['Lazer', 'Leisure', 'Ocio', 'Tempo Libero', '休闲娱乐', 'Loisirs', 'Freizeit'],
+  'Educação': ['Educação', 'Education', 'Educación', 'Istruzione', '教育学习', 'Éducation', 'Bildung'],
+  'Reserva de Emergência': ['Reserva de Emergência', 'Emergency Fund', 'Fondo de Emergencia', 'Fondo di Emergenza', '应急储备金', 'Fonds d’Urgence', 'Notgroschen'],
+  'Moradia': ['Habitação', 'Housing', 'Vivienda', 'Abitazione', '住房', 'Logement', 'Wohnen'],
+  'Mercado': ['Supermercado', 'Groceries', 'Supermercado', 'Supermercato', '超市采购', 'Supermarché', 'Lebensmittel'],
+  'Saúde': ['Saúde', 'Healthcare', 'Salud', 'Salute', '医疗健康', 'Santé', 'Gesundheit'],
+  'Carro': ['Automóvel', 'Car', 'Auto', 'Auto', '汽车开销', 'Voiture', 'Auto'],
+  'Transporte': ['Transporte', 'Transportation', 'Transporte', 'Trasporti', '公共交通', 'Transport', 'Transport'],
+  'Bichos': ['Animais de Estimação', 'Pets', 'Mascotas', 'Animali Domestici', '宠物开销', 'Animaux', 'Haustiere'],
+  'Diversos Fixos': ['Diversos Fixos', 'Misc. Fixed', 'Varios Fijos', 'Varie Fisse', '其他固定支出', 'Divers Fixes', 'Sonstige Fixkosten'],
+  'Junkie Food': ['Fast Food / Lanches', 'Fast Food & Dining Out', 'Comida Rápida', 'Fast Food', '快餐零食', 'Restauration Rapide', 'Fast Food'],
+  'Assinaturas': ['Subscrições', 'Subscriptions', 'Suscripciones', 'Abbonamenti', '订阅服务', 'Abonnements', 'Abonnements'],
+  'Rolês e Passeios': ['Saídas e Passeios', 'Outings & Events', 'Salidas y Paseos', 'Uscite ed Eventi', '聚会与出游', 'Sorties et Loisirs', 'Ausflüge & Events'],
+  'Datas especiais': ['Datas Especiais', 'Special Occasions', 'Fechas Especiales', 'Occasioni Speciali', '特殊纪念日', 'Occasions Spéciales', 'Besondere Anlässe'],
+  'Presentes': ['Presentes', 'Gifts', 'Regalos', 'Regali', '礼品馈赠', 'Cadeaux', 'Geschenke'],
+  'Diversos Lazer': ['Diversos Lazer', 'Misc. Leisure', 'Varios Ocio', 'Varie Tempo Libero', '其他休闲娱乐', 'Divers Loisirs', 'Sonstige Freizeit'],
+  'Cursos': ['Cursos', 'Courses', 'Cursos', 'Corsi', '课程培训', 'Cours', 'Kurse'],
+  'Livros': ['Livros', 'Books', 'Libros', 'Libri', '书籍阅读', 'Livres', 'Bücher'],
+  'Workshops': ['Workshops', 'Workshops', 'Talleres', 'Workshop', '研讨会', 'Ateliers', 'Workshops'],
+  'Material Escolar': ['Material Escolar', 'School Supplies', 'Material Escolar', 'Materiale Scolastico', '学习用品', 'Fournitures Scolaires', 'Schulmaterial'],
+  'Faculdade': ['Universidade', 'College / University', 'Universidad', 'Università', '大学学费', 'Université', 'Studium'],
+  'Idiomas': ['Idiomas', 'Languages', 'Idiomas', 'Lingue', '语言学习', 'Langues', 'Sprachen'],
+  'Pós-graduação': ['Pós-graduação', 'Postgraduate', 'Posgrado', 'Post-laurea', '研究生深造', 'Post-grade', 'Postgraduiertenstudium'],
+  'Diversos Educação': ['Diversos Educação', 'Misc. Education', 'Varios Educación', 'Varie Istruzione', '其他教育支出', 'Divers Éducation', 'Sonstige Bildung'],
+  'Investimentos BR': ['Investimentos Nacionais', 'Domestic Investments', 'Inversiones Locales', 'Investimenti Nazionali', '国内投资', 'Investissements Locaux', 'Inlandsinvestitionen'],
+  'Investimentos US': ['Investimentos Internacionais', 'International Investments', 'Inversiones Internacionales', 'Investimenti Internazionali', '海外投资', 'Investissements Internationaux', 'Auslandsinvestitionen'],
+  'Cripto': ['Criptomoedas', 'Crypto', 'Criptomonedas', 'Criptovalute', '加密货币', 'Crypto-monnaies', 'Krypto'],
+  'Diversos Investimentos': ['Diversos Investimentos', 'Misc. Investments', 'Varios Inversiones', 'Vari Investimenti', '其他投资', 'Divers Investissements', 'Sonstige Investitionen'],
+  'Fundo de Emergência': ['Fundo de Emergência', 'Emergency Reserve', 'Fondo de Emergencia', 'Fondo di Emergenza', '应急基金', 'Fonds d’Urgence', 'Notfallfonds'],
+  'Fundo de Oportunidade': ['Fundo de Oportunidade', 'Opportunity Fund', 'Fondo de Oportunidad', 'Fondo Opportunità', '机会基金', 'Fonds d’Opportunité', 'Chancenfonds'],
+  'Diversos Reserva': ['Diversos Reserva', 'Misc. Savings', 'Varios Reserva', 'Varie Riserva', '其他储备', 'Divers Réserve', 'Sonstige Rücklagen'],
+  'Passagens e Deslocamento': ['Bilhetes e Deslocação', 'Flights & Transit', 'Pasajes y Traslados', 'Biglietti e Trasporti', '机票与交通', 'Billets et Déplacements', 'Tickets & Anreise'],
+  'Hospedagem': ['Alojamento', 'Lodging', 'Alojamiento', 'Alloggio', '住宿酒店', 'Hébergement', 'Unterkunft'],
+  'Alimentação em Viagem': ['Alimentação em Viagem', 'Travel Dining', 'Alimentación en Viaje', 'Pasti in Viaggio', '旅途餐饮', 'Repas en Voyage', 'Reiseverpflegung'],
+  'Passeios e Ingressos': ['Passeios e Bilhetes', 'Tours & Tickets', 'Paseos y Entradas', 'Escursioni e Biglietti', '景点门票与游览', 'Excursions et Billets', 'Ausflüge & Tickets'],
+  'Documentação e Seguros': ['Documentação e Seguros', 'Documents & Insurance', 'Documentación y Seguros', 'Documenti e Assicurazioni', '签证与保险', 'Documents et Assurances', 'Dokumente & Versicherung'],
+  'Compras e Lembranças': ['Compras e Lembranças', 'Shopping & Souvenirs', 'Compras y Recuerdos', 'Shopping e Souvenir', '购物与纪念品', 'Achats et Souvenirs', 'Shopping & Souvenirs'],
+  'Câmbio e Taxas': ['Câmbio e Taxas', 'Exchange & Fees', 'Cambio y Tasas', 'Cambio e Commissioni', '汇兑与手续费', 'Change et Frais', 'Wechselkurs & Gebühren'],
+  'Imprevistos e Emergências': ['Imprevistos e Emergências', 'Unexpected & Emergencies', 'Imprevistos y Emergencias', 'Imprevisti ed Emergenze', '突发与应急开销', 'Imprévus et Urgences', 'Unvorhergesehenes & Notfälle'],
+  'Receita Principal': ['Rendimento Principal', 'Primary Income', 'Ingreso Principal', 'Entrata Principale', '主要收入', 'Revenu Principal', 'Haupteinkommen'],
+  'Outras Receitas': ['Outros Rendimentos', 'Other Income', 'Otros Ingresos', 'Altre Entrate', '其他收入', 'Autres Revenus', 'Sonstige Einnahmen'],
+  'Salário Principal': ['Salário Principal', 'Base Salary', 'Salario Principal', 'Stipendio Principale', '基本工资', 'Salaire Principal', 'Hauptgehalt'],
+  'Vale Salário': ['Adiantamento Salarial', 'Salary Advance', 'Adelanto Salarial', 'Anticipo Stipendio', '预支工资', 'Acompte sur Salaire', 'Gehaltsvorschuss'],
+  'Vale Refeição': ['Subsídio de Alimentação', 'Meal Allowance', 'Vale de Comida', 'Buoni Pasto', '餐饮补贴', 'Titre-Restaurant', 'Essenszuschuss'],
+  '13º Salário': ['Subsídio de Natal / 13º', '13th Month Bonus', 'Aguinaldo / 13º Salario', 'Tredicesima', '十三薪 / 年终双薪', '13e Mois', '13. Monatsgehalt'],
+  'PLR': ['Prémio / Participação nos Lucros', 'Profit Sharing (Bonus)', 'Participación en Ganancias', 'Premio di Produzione', '绩效奖金 / 分红', 'Participation / Bonus', 'Gewinnbeteiligung / Bonus'],
+  'Freelance': ['Trabalho Independente / Freelance', 'Freelance', 'Freelance', 'Freelance', '自由职业 / 兼职', 'Freelance', 'Freiberuflich'],
+  'Venda de itens': ['Venda de Artigos', 'Item Sales', 'Venta de Artículos', 'Vendita Oggetti', '闲置物品出售', 'Vente d’Articles', 'Verkauf von Gegenständen'],
+  'Outros': ['Outros', 'Other', 'Otros', 'Altro', '其他', 'Autres', 'Sonstiges'],
+
+  // Fragmentos isolados de JSX (contadores e textos compostos)
+  'despesa(s)': ['despesa(s)', 'expense(s)', 'gasto(s)', 'spesa(e)', '笔支出', 'dépense(s)', 'Ausgabe(n)'],
+  'receita(s)': ['rendimento(s)', 'income(s)', 'ingreso(s)', 'entrata(e)', '笔收入', 'revenu(s)', 'Einnahme(n)'],
+  'lançamento(s)': ['lançamento(s)', 'entry(ies)', 'registro(s)', 'movimento(i)', '条记录', 'écriture(s)', 'Buchung(en)'],
+  'compra(s)': ['compra(s)', 'purchase(s)', 'compra(s)', 'acquisto(i)', '笔消费', 'achat(s)', 'Einkauf/Einkäufe'],
+  'item': ['item', 'item', 'ítem', 'voce', '项', 'élément', 'Eintrag'],
+  'itens': ['itens', 'items', 'ítems', 'voci', '项', 'éléments', 'Einträge'],
+  'meses': ['meses', 'months', 'meses', 'mesi', '个月', 'mois', 'Monate'],
+  'dias': ['dias', 'days', 'días', 'giorni', '天', 'jours', 'Tage'],
+
+  // Receitas, Cartões, Dashboard, Orçamento, Relatórios, Backup, Configurações, Viagens
+  'Seus dados estão 100% preservados:': ['Os seus dados estão 100% preservados:', 'Your data is 100% preserved:', 'Tus datos están 100% preservados:', 'I tuoi dati sono preservati al 100%:', '您的数据已 100% 完整保留：', 'Vos données sont préservées à 100 % :', 'Ihre Daten sind zu 100 % erhalten:'],
+  'Você possui': ['Possui', 'You have', 'Tienes', 'Hai', '您有', 'Vous avez', 'Sie haben'],
+  'com descrição': ['com descrição', 'with description', 'con descripción', 'con descrizione', '描述为', 'avec la description', 'mit der Beschreibung'],
+  '. Eles foram mantidos exatamente como você lançou para que você decida se quer editá-los ou usar o recurso de Transferência Interna.': ['. Foram mantidos exatamente como os lançou para que decida se pretende editá-los ou usar a Transferência Interna.', '. They were kept exactly as you entered them so you can decide whether to edit them or use the Internal Transfer feature.', '. Se mantuvieron exactamente como los registraste para que decidas si deseas editarlos o usar la Transferencia Interna.', '. Sono stati mantenuti esattamente come li hai inseriti affinché tu possa decidere se modificarli o usare il Trasferimento Interno.', '。系统完全按您原始录入保留，由您决定是手动编辑还是使用内部转账功能。', '. Ils ont été conservés exactement tels que saisis afin que vous décidiez de les modifier ou d’utiliser le Virement Interne.', '. Sie wurden exakt wie eingegeben beibehalten, damit Sie selbst entscheiden können, ob Sie sie bearbeiten oder die interne Umbuchung nutzen.'],
+  'Separe suas': ['Separe as suas', 'Separate your', 'Separa tus', 'Separa le tue', '将您的', 'Séparez vos', 'Trennen Sie Ihre'],
+  'Faturas de Crédito (a pagar)': ['Faturas de Crédito (a pagar)', 'Credit Card Statements (to pay)', 'Facturas de Crédito (por pagar)', 'Fatture di Credito (da pagare)', '信用卡账单（待还款）', 'Factures de Crédit (à payer)', 'Kreditkartenabrechnungen (zu zahlen)'],
+  'dos': ['dos', 'from', 'de los', 'dai', '与', 'des', 'von den'],
+  'Pagamentos à Vista (PIX, Débito e Vales)': ['Pagamentos a Pronto (Débito e Vales)', 'Immediate Payments (Instant, Debit & Vouchers)', 'Pagos al Contado (Transferencia, Débito y Vales)', 'Pagamenti Immediati (Debito, Contanti e Buoni)', '即时付款（转账、借记卡与福利卡）', 'Paiements Comptants (Débit, Espèces et Titres)', 'Sofortzahlungen (Überweisung, Debit & Gutscheine)'],
+  'sem misturar saldos': ['sem misturar saldos', 'without mixing balances', 'sin mezclar saldos', 'senza mescolare i saldi', '清晰分开，互不混淆', 'sans mélanger les soldes', 'ohne Salden zu vermischen'],
+  'O que você paga no': ['O que paga no', 'What you pay via', 'Lo que pagas con', 'Ciò che paghi con', '您通过', 'Ce que vous payez par', 'Was Sie per'],
+  'PIX, Débito ou Ticket': ['Débito, Dinheiro ou Cartão Refeição', 'Instant Transfer, Debit, or Voucher', 'Transferencia, Débito o Vale', 'Bonifico, Debito o Buono Pasto', '即时转账、借记卡或餐券', 'Virement, Débit ou Titre-Restaurant', 'Sofortüberweisung, Debit oder Gutschein'],
+  'já saiu da conta na hora. Separar evita que você ache que ainda precisa pagar esse valor no fim do mês!': ['já saiu da conta na hora. Separar evita que pense que ainda precisa de pagar esse valor no fim do mês!', 'has already left your account immediately. Separating them prevents you from thinking you still owe that amount at the end of the month!', 'ya salió de tu cuenta al instante. ¡Separarlos evita que creas que aún debes pagar ese monto a fin de mes!', 'è già uscito dal conto sul momento. Separarli evita di pensare di dover ancora pagare quell’importo a fine mese!', '支付的金额已在当场从账户扣除。分开统计可避免您误以为月底还需要再还这笔钱！', 'est déjà sorti du compte sur-le-champ. Les séparer évite de croire que vous devez encore payer ce montant en fin de mois !', 'bezahlen, wurde bereits sofort abgebucht. Die Trennung verhindert, dass Sie am Monatsende denken, diesen Betrag noch zahlen zu müssen!'],
+  'Configure as metas principais das categorias e distribua entre suas subcategorias': ['Configure as metas principais das categorias e distribua pelas suas subcategorias', 'Set the main category goals and distribute them across your subcategories', 'Configura las metas principales de las categorías y distribúyelas entre tus subcategorías', 'Configura gli obiettivi principali delle categorie e distribuiscili tra le sottocategorie', '设置各类别的主目标并将其分配到各子类别', 'Configurez les objectifs principaux des catégories et répartissez-les entre vos sous-catégories', 'Legen Sie die Hauptziele der Kategorien fest und verteilen Sie diese auf Ihre Unterkategorien'],
+  'Configure sua renda e percentuais para ver o gráfico.': ['Configure o seu rendimento e percentagens para ver o gráfico.', 'Set up your income and percentages to view the chart.', 'Configura tu ingreso y porcentajes para ver el gráfico.', 'Configura il tuo reddito e le percentuali per vedere il grafico.', '配置您的收入和百分比以查看图表。', 'Configurez votre revenu et vos pourcentages pour voir le graphique.', 'Konfigurieren Sie Ihr Einkommen und die Prozentsätze, um das Diagramm zu sehen.'],
+  'Clique em qualquer categoria para expandir suas subcategorias e distribuir a meta (em R$ ou % até 100% da categoria)': ['Clique em qualquer categoria para expandir as suas subcategorias e distribuir a meta (em valor ou % até 100% da categoria)', 'Click any category to expand its subcategories and distribute the goal (in amount or % up to 100% of the category)', 'Haz clic en cualquier categoría para expandir sus subcategorías y distribuir la meta (en monto o % hasta el 100% de la categoría)', 'Clicca su qualsiasi categoria per espandere le sottocategorie e distribuire l’obiettivo (in importo o % fino al 100% della categoria)', '点击任意类别以展开其子类别并分配目标（按金额或不超过该类别 100% 的比例）', 'Cliquez sur une catégorie pour développer ses sous-catégories et répartir l’objectif (en montant ou % jusqu’à 100 % de la catégorie)', 'Klicken Sie auf eine Kategorie, um deren Unterkategorien zu öffnen und das Ziel zu verteilen (als Betrag oder % bis 100 % der Kategorie)'],
+  'Nenhuma subcategoria cadastrada. Adicione uma abaixo!': ['Nenhuma subcategoria registada. Adicione uma abaixo!', 'No subcategories registered. Add one below!', 'Ninguna subcategoría registrada. ¡Agrega una abajo!', 'Nessuna sottocategoria registrata. Aggiungine una qui sotto!', '暂无子类别，请在下方添加！', 'Aucune sous-catégorie enregistrée. Ajoutez-en une ci-dessous !', 'Keine Unterkategorie vorhanden. Fügen Sie unten eine hinzu!'],
+  'Cor': ['Cor', 'Color', 'Color', 'Colore', '颜色', 'Couleur', 'Farbe'],
+  'Cor Identificadora': ['Cor Identificadora', 'Identifier Color', 'Color Identificador', 'Colore Identificativo', '标识颜色', 'Couleur d’Identification', 'Kennfarbe'],
+  '% da Renda': ['% do Rendimento', '% of Income', '% del Ingreso', '% del Reddito', '占收入 %', '% du Revenu', '% des Einkommens'],
+  'Origem das metas:': ['Origem das metas:', 'Goals source:', 'Origen de las metas:', 'Origine degli obiettivi:', '目标来源：', 'Origine des objectifs :', 'Herkunft der Ziele:'],
+  'Seleção Rápida': ['Seleção Rápida', 'Quick Select', 'Selección Rápida', 'Selezione Rapida', '快速选择', 'Sélection Rapide', 'Schnellauswahl'],
+  '+ Próximos 3 meses': ['+ Próximos 3 meses', '+ Next 3 months', '+ Próximos 3 meses', '+ Prossimi 3 mesi', '+ 未来 3 个月', '+ 3 prochains mois', '+ Nächste 3 Monate'],
+  '+ Próximos 6 meses': ['+ Próximos 6 meses', '+ Next 6 months', '+ Próximos 6 meses', '+ Prossimi 6 mesi', '+ 未来 6 个月', '+ 6 prochains mois', '+ Nächste 6 Monate'],
+  'Origem': ['Origem', 'Source', 'Origen', 'Origine', '来源月份', 'Origine', 'Quelle'],
+  'Copiar Renda e Dívidas': ['Copiar Rendimento e Dívidas', 'Copy Income and Debts', 'Copiar Ingreso y Deudas', 'Copia Reddito e Debiti', '复制收入与债务', 'Copier Revenu et Dettes', 'Einkommen und Schulden kopieren'],
+  'Aplica também os valores de renda prevista e dívidas para os meses selecionados': ['Aplica também os valores de rendimento previsto e dívidas para os meses selecionados', 'Also applies the expected income and debt amounts to the selected months', 'Aplica también los valores de ingreso previsto y deudas a los meses seleccionados', 'Applica anche i valori di reddito previsto e debiti ai mesi selezionati', '同时将预计收入和债务金额应用到所选月份', 'Applique également les montants de revenu prévu et de dettes aux mois sélectionnés', 'Übernimmt auch die Werte für erwartetes Einkommen und Schulden in die ausgewählten Monate'],
+  'Preservar Renda Existente no Destino': ['Preservar Rendimento Existente no Destino', 'Preserve Existing Income in Target Months', 'Preservar Ingreso Existente en el Destino', 'Mantieni Reddito Esistente nella Destinazione', '保留目标月份已有收入', 'Conserver le Revenu Existant à Destination', 'Vorhandenes Einkommen im Zielmonat beibehalten'],
+  'Se o mês de destino já possuir renda configurada, mantém a renda original e apenas recalcula os valores pelas porcentagens': ['Se o mês de destino já possuir rendimento configurado, mantém o rendimento original e apenas recalcula os valores pelas percentagens', 'If the target month already has configured income, keep the original income and recalculate amounts by percentage', 'Si el mes de destino ya tiene ingreso configurado, mantiene el ingreso original y solo recalcula los valores por porcentaje', 'Se il mese di destinazione ha già un reddito configurato, mantiene il reddito originale e ricalcola solo gli importi in percentuale', '如果目标月份已配置收入，则保留原收入并仅按百分比重新计算金额', 'Si le mois cible a déjà un revenu configuré, conserve le revenu d’origine et recalcule uniquement les montants selon les pourcentages', 'Falls im Zielmonat bereits ein Einkommen hinterlegt ist, bleibt dieses erhalten und die Werte werden nur prozentual neu berechnet'],
+  'Copiando...': ['A copiar...', 'Copying...', 'Copiando...', 'Copia in corso...', '正在复制...', 'Copie en cours...', 'Kopiere...'],
+  '% Comprometido': ['% Comprometido', '% Committed', '% Comprometido', '% Impegnato', '已占用 %', '% Engagé', '% Gebunden'],
+  'Plano Semanal': ['Plano Semanal', 'Weekly Plan', 'Plan Semanal', 'Piano Settimanale', '每周计划', 'Plan Hebdo', 'Wochenplan'],
+  'Disp. Semanal': ['Disp. Semanal', 'Weekly Avail.', 'Disp. Semanal', 'Disp. Settimanale', '每周可用', 'Disp. Hebdo', 'Wöchentl. Verfügb.'],
+  '% Utilizado': ['% Utilizado', '% Used', '% Utilizado', '% Utilizzato', '已使用 %', '% Utilisé', '% Genutzt'],
+  'Distribuição Geral': ['Distribuição Geral', 'General Distribution', 'Distribución General', 'Distribuzione Generale', '总体分布', 'Répartition Générale', 'Gesamtverteilung'],
+  'Análise de Custo de Vida': ['Análise de Custo de Vida', 'Cost of Living Analysis', 'Análisis de Costo de Vida', 'Analisi del Costo della Vita', '生活成本分析', 'Analyse du Coût de la Vie', 'Lebenshaltungskosten-Analyse'],
+  'média/mês': ['média/mês', 'avg/month', 'promedio/mes', 'media/mese', '月均', 'moy./mois', 'Ø/Monat'],
+  'Dados de Custo de Vida indisponíveis': ['Dados de Custo de Vida indisponíveis', 'Cost of Living data unavailable', 'Datos de Costo de Vida no disponibles', 'Dati sul Costo della Vita non disponibili', '暂无生活成本数据', 'Données sur le Coût de la Vie indisponibles', 'Keine Daten zu Lebenshaltungskosten verfügbar'],
+  'Análise de Precisão': ['Análise de Precisão', 'Precision Analysis', 'Análisis de Precisión', 'Analisi di Precisione', '精准度分析', 'Analyse de Précision', 'Präzisionsanalyse'],
+  'Desdobramento por subcategoria e comparação histórica': ['Desdobramento por subcategoria e comparação histórica', 'Subcategory breakdown and historical comparison', 'Desglose por subcategoría y comparación histórica', 'Dettaglio per sottocategoria e confronto storico', '子类别细分与历史对比', 'Détail par sous-catégorie et comparaison historique', 'Aufschlüsselung nach Unterkategorien und historischer Vergleich'],
+  'Composição Detalhada (R$ e %)': ['Composição Detalhada (Valor e %)', 'Detailed Breakdown (Amount & %)', 'Composición Detallada (Monto y %)', 'Composizione Dettagliata (Importo e %)', '详细构成（金额与 %）', 'Composition Détaillée (Montant et %)', 'Detaillierte Zusammensetzung (Betrag & %)'],
+  'Sem dados para esta categoria no período': ['Sem dados para esta categoria no período', 'No data for this category in the period', 'Sin datos para esta categoría en el período', 'Nessun dato per questa categoria nel periodo', '该类别在此期间暂无数据', 'Aucune donnée pour cette catégorie sur la période', 'Keine Daten für diese Kategorie im Zeitraum'],
+  'ANTERIOR': ['ANTERIOR', 'PREVIOUS', 'ANTERIOR', 'PRECEDENTE', '上期', 'PRÉCÉDENT', 'VORHER'],
+  'ATUAL': ['ATUAL', 'CURRENT', 'ACTUAL', 'ATTUALE', '当期', 'ACTUEL', 'AKTUELL'],
+  'Histórico insuficiente para comparação': ['Histórico insuficiente para comparação', 'Insufficient history for comparison', 'Historial insuficiente para comparación', 'Storico insufficiente per il confronto', '历史数据不足，无法对比', 'Historique insuffisant pour comparaison', 'Unzureichende Historie für Vergleich'],
+  'Verifique se há receitas e despesas registradas.': ['Verifique se existem rendimentos e despesas registados.', 'Check if there are recorded income and expenses.', 'Verifica si hay ingresos y gastos registrados.', 'Verifica se ci sono entrate e spese registrate.', '请检查是否已记录收入和支出。', 'Vérifiez s’il y a des revenus et dépenses enregistrés.', 'Prüfen Sie, ob Einnahmen und Ausgaben erfasst sind.'],
+  'Restaurar Ordem Padrão': ['Restaurar Ordem Padrão', 'Restore Default Order', 'Restaurar Orden Predeterminado', 'Ripristina Ordine Predefinito', '恢复默认排序', 'Restaurer l’Ordre par Défaut', 'Standardreihenfolge wiederherstellen'],
+  'Tamanho:': ['Tamanho:', 'Size:', 'Tamaño:', 'Dimensione:', '尺寸：', 'Taille :', 'Größe:'],
+  'Backup & Exportação de Dados': ['Cópia de Segurança & Exportação de Dados', 'Data Backup & Export', 'Copia de Seguridad y Exportación de Datos', 'Backup ed Esportazione Dati', '数据备份与导出', 'Sauvegarde & Exportation des Données', 'Datensicherung & Datenexport'],
+  'Exporte seus dados em JSON para restauração ou em Excel/CSV/PDF para planilhas tradicionais.': ['Exporte os seus dados em JSON para restauro ou em Excel/CSV/PDF para folhas de cálculo tradicionais.', 'Export your data as JSON for system restore or as Excel/CSV/PDF for traditional spreadsheets.', 'Exporta tus datos en JSON para restauración o en Excel/CSV/PDF para hojas de cálculo tradicionales.', 'Esporta i tuoi dati in JSON per il ripristino o in Excel/CSV/PDF per fogli di calcolo tradizionali.', '将数据导出为 JSON 以供系统恢复，或导出为 Excel/CSV/PDF 表格文件。', 'Exportez vos données en JSON pour restauration ou en Excel/CSV/PDF pour vos tableurs.', 'Exportieren Sie Ihre Daten als JSON zur Wiederherstellung oder als Excel/CSV/PDF für Tabellenkalkulationen.'],
+  'Sincronizado com Supabase Cloud': ['Sincronizado com Supabase Cloud', 'Synced with Supabase Cloud', 'Sincronizado con Supabase Cloud', 'Sincronizzato con Supabase Cloud', '已与 Supabase 云端同步', 'Synchronisé avec Supabase Cloud', 'Synchronisiert mit Supabase Cloud'],
+  '100% dos Dados Primários': ['100% dos Dados Primários', '100% of Primary Data', '100% de los Datos Primarios', '100% dei Dati Primari', '100% 核心原始数据', '100 % des Données Primaires', '100 % der Primärdaten'],
+  'Restaurar Backup do Sistema': ['Restaurar Cópia de Segurança do Sistema', 'Restore System Backup', 'Restaurar Copia de Seguridad del Sistema', 'Ripristina Backup di Sistema', '恢复系统备份', 'Restaurer la Sauvegarde du Système', 'System-Backup wiederherstellen'],
+  'Selecionar Arquivo JSON para Restaurar': ['Selecionar Ficheiro JSON para Restaurar', 'Select JSON File to Restore', 'Seleccionar Archivo JSON para Restaurar', 'Seleziona File JSON da Ripristinare', '选择 JSON 文件进行恢复', 'Sélectionner un Fichier JSON à Restaurer', 'JSON-Datei zur Wiederherstellung auswählen'],
+  'Snapshot Automático Local': ['Snapshot Automático Local', 'Automatic Local Snapshot', 'Snapshot Automático Local', 'Snapshot Automatico Locale', '本地自动快照', 'Snapshot Automatique Local', 'Automatischer lokaler Snapshot'],
+  'Um snapshot preventivo é atualizado automaticamente a cada 5 minutos no seu navegador.': ['Um snapshot preventivo é atualizado automaticamente a cada 5 minutos no seu navegador.', 'A preventive snapshot is automatically updated every 5 minutes in your browser.', 'Un snapshot preventivo se actualiza automáticamente cada 5 minutos en tu navegador.', 'Uno snapshot preventivo viene aggiornato automaticamente ogni 5 minuti nel tuo browser.', '浏览器每 5 分钟自动更新一次预防性本地快照。', 'Un instantané préventif est automatiquement mis à jour toutes les 5 minutes dans votre navigateur.', 'Ein präventiver Snapshot wird alle 5 Minuten automatisch in Ihrem Browser aktualisiert.'],
+  'Criar Snapshot Agora': ['Criar Snapshot Agora', 'Create Snapshot Now', 'Crear Snapshot Ahora', 'Crea Snapshot Ora', '立即创建快照', 'Créer un Instantané Maintenant', 'Snapshot jetzt erstellen'],
+  'Assistente de Exportação de Dados': ['Assistente de Exportação de Dados', 'Data Export Wizard', 'Asistente de Exportación de Datos', ' Procedura Guidata di Esportazione Dati', '数据导出向导', 'Assistant d’Exportation de Données', 'Datenexport-Assistent'],
+  'Escolha o conteúdo e o formato de saída ideal para a sua necessidade.': ['Escolha o conteúdo e o formato de saída ideal para a sua necessidade.', 'Choose the ideal content and output format for your needs.', 'Elige el contenido y el formato de salida ideal para tu necesidad.', 'Scegli il contenuto e il formato di output ideale per le tue esigenze.', '根据您的需求选择导出的内容与文件格式。', 'Choisissez le contenu et le format de sortie adaptés à vos besoins.', 'Wählen Sie den passenden Inhalt und das gewünschte Ausgabeformat.'],
+  'O que você deseja exportar?': ['O que deseja exportar?', 'What would you like to export?', '¿Qué deseas exportar?', 'Cosa desideri esportare?', '您希望导出什么内容？', 'Que souhaitez-vous exporter ?', 'Was möchten Sie exportieren?'],
+  'Qual é o formato de arquivo desejado?': ['Qual é o formato de ficheiro desejado?', 'What is your desired file format?', '¿Cuál es el formato de archivo deseado?', 'Qual è il formato di file desiderato?', '您希望导出哪种文件格式？', 'Quel est le format de fichier souhaité ?', 'Welches Dateiformat wünschen Sie?'],
+  'Exportando...': ['A exportar...', 'Exporting...', 'Exportando...', 'Esportazione...', '正在导出...', 'Exportation...', 'Exportiere...'],
+  'Restaurando dados...': ['A restaurar dados...', 'Restoring data...', 'Restaurando datos...', 'Ripristino dati...', '正在恢复数据...', 'Restauration des données...', 'Daten werden wiederhergestellt...'],
+  'Personalize seu perfil, contatos de e-mail/WhatsApp, categorias e segurança da conta.': ['Personalize o seu perfil, contactos de e-mail/WhatsApp, categorias e segurança da conta.', 'Customize your profile, email/WhatsApp contacts, categories, and account security.', 'Personaliza tu perfil, contactos de correo/WhatsApp, categorías y seguridad de la cuenta.', 'Personalizza il tuo profilo, contatti email/WhatsApp, categorie e sicurezza dell’account.', '自定义您的个人资料、邮箱/WhatsApp 联系方式、类别和账户安全设置。', 'Personnalisez votre profil, vos contacts e-mail/WhatsApp, vos catégories et la sécurité du compte.', 'Passen Sie Ihr Profil, E-Mail-/WhatsApp-Kontakte, Kategorien und die Kontosicherheit an.'],
+  'Nome Completo': ['Nome Completo', 'Full Name', 'Nombre Completo', 'Nome Completo', '全名', 'Nom Complet', 'Vollständiger Name'],
+  'E-mail de Contato': ['E-mail de Contacto', 'Contact Email', 'Correo de Contacto', 'Email di Contatto', '联系邮箱', 'E-mail de Contact', 'Kontakt-E-Mail'],
+  'País do Telefone': ['País do Telefone', 'Phone Country', 'País del Teléfono', 'Paese del Telefono', '电话所属国家/地区', 'Pays du Téléphone', 'Land der Telefonnummer'],
+  'Telefone / WhatsApp': ['Telefone / WhatsApp', 'Phone / WhatsApp', 'Teléfono / WhatsApp', 'Telefono / WhatsApp', '电话 / WhatsApp', 'Téléphone / WhatsApp', 'Telefon / WhatsApp'],
+  'Tema Visual da Aplicação': ['Tema Visual da Aplicação', 'Application Visual Theme', 'Tema Visual de la Aplicación', 'Tema Visivo dell’Applicazione', '应用视觉主题', 'Thème Visuel de l’Application', 'Visuelles App-Design'],
+  'Enviar Sugestões e Melhorias': ['Enviar Sugestões e Melhorias', 'Send Suggestions & Improvements', 'Enviar Sugerencias y Mejoras', 'Invia Suggerimenti e Miglioramenti', '发送建议与改进意见', 'Envoyer des Suggestions et Améliorations', 'Vorschläge und Verbesserungen senden'],
+  'Segurança & Troca de Senha': ['Segurança & Alteração de Palavra-passe', 'Security & Password Change', 'Seguridad y Cambio de Contraseña', 'Sicurezza e Cambio Password', '安全与修改密码', 'Sécurité & Changement de Mot de Passe', 'Sicherheit & Passwortänderung'],
+  'Mantenha sua conta protegida alterando periodicamente a sua senha de acesso.': ['Mantenha a sua conta protegida alterando periodicamente a sua palavra-passe de acesso.', 'Keep your account protected by periodically updating your password.', 'Mantén tu cuenta protegida cambiando periódicamente tu contraseña de acceso.', 'Mantieni protetto il tuo account modificando periodicamente la password di accesso.', '定期更改登录密码以保护您的账户安全。', 'Protégez votre compte en modifiant régulièrement votre mot de passe.', 'Schützen Sie Ihr Konto, indem Sie Ihr Passwort regelmäßig ändern.'],
+  'Senha Atual': ['Palavra-passe Atual', 'Current Password', 'Contraseña Actual', 'Password Attuale', '当前密码', 'Mot de Passe Actuel', 'Aktuelles Passwort'],
+  'Sem meta configurada': ['Sem meta configurada', 'No goal set', 'Sin meta configurada', 'Nessun obiettivo impostato', '未设置目标', 'Aucun objectif défini', 'Kein Ziel festgelegt'],
+  'Nenhuma subcategoria': ['Nenhuma subcategoria', 'No subcategories', 'Ninguna subcategoría', 'Nessuna sottocategoria', '暂无子类别', 'Aucune sous-catégorie', 'Keine Unterkategorie']
+};
+
+Object.entries(EXTRA_SYSTEM_PHRASES).forEach(([k, v]) => {
+  PHRASE_MAP[k] = v;
+});
+
 const LANG_INDEX = {
   'pt-PT': 0,
   en: 1,
@@ -5059,6 +5547,186 @@ const DYNAMIC_PATTERNS = [
       '到期日: $1',
       'Échéance : $1',
       'Fälligkeit: $1'
+    ]
+  },
+  {
+    regex: /^Lançamento:\s*(.+)$/i,
+    templates: [
+      'Lançamento: $1',
+      'Entry date: $1',
+      'Registro: $1',
+      'Registrazione: $1',
+      '登记日: $1',
+      'Saisie : $1',
+      'Buchung: $1'
+    ]
+  },
+  {
+    regex: /^Compra:\s*(.+)$/i,
+    templates: [
+      'Compra: $1',
+      'Purchase date: $1',
+      'Compra: $1',
+      'Acquisto: $1',
+      '购买日: $1',
+      'Achat : $1',
+      'Kaufdatum: $1'
+    ]
+  },
+  {
+    regex: /^Fatura:\s*(.+)$/i,
+    templates: [
+      'Fatura: $1',
+      'Statement: $1',
+      'Factura: $1',
+      'Estratto conto: $1',
+      '账单: $1',
+      'Facture : $1',
+      'Abrechnung: $1'
+    ]
+  },
+  {
+    regex: /^Competência:\s*(.+)$/i,
+    templates: [
+      'Competência: $1',
+      'Accrual: $1',
+      'Competencia: $1',
+      'Competenza: $1',
+      '归属期: $1',
+      'Compétence : $1',
+      'Abrechnungsmonat: $1'
+    ]
+  },
+  {
+    regex: /^\(Parcela\s+(\d+)\/(\d+)\)$/i,
+    templates: [
+      '(Prestação $1/$2)',
+      '(Installment $1/$2)',
+      '(Cuota $1/$2)',
+      '(Rata $1/$2)',
+      '(第 $1/$2 期)',
+      '(Échéance $1/$2)',
+      '(Rate $1/$2)'
+    ]
+  },
+  {
+    regex: /^Parcela\s+(\d+)\/(\d+)$/i,
+    templates: [
+      'Prestação $1/$2',
+      'Installment $1/$2',
+      'Cuota $1/$2',
+      'Rata $1/$2',
+      '第 $1/$2 期',
+      'Échéance $1/$2',
+      'Rate $1/$2'
+    ]
+  },
+  {
+    regex: /^Salvo há (\d+) segundos$/i,
+    templates: [
+      'Guardado há $1 segundos',
+      'Saved $1 seconds ago',
+      'Guardado hace $1 segundos',
+      'Salvato $1 secondi fa',
+      '$1 秒前已保存',
+      'Enregistré il y a $1 secondes',
+      'Vor $1 Sekunden gespeichert'
+    ]
+  },
+  {
+    regex: /^há (\d+) segundos$/i,
+    templates: [
+      'há $1 segundos',
+      '$1 seconds ago',
+      'hace $1 segundos',
+      '$1 secondi fa',
+      '$1 秒前',
+      'il y a $1 secondes',
+      'vor $1 Sekunden'
+    ]
+  },
+  {
+    regex: /^Salvo há (\d+) minutos$/i,
+    templates: [
+      'Guardado há $1 minutos',
+      'Saved $1 minutes ago',
+      'Guardado hace $1 minutos',
+      'Salvato $1 minuti fa',
+      '$1 分钟前已保存',
+      'Enregistré il y a $1 minutes',
+      'Vor $1 Minuten gespeichert'
+    ]
+  },
+  {
+    regex: /^há (\d+) minutos$/i,
+    templates: [
+      'há $1 minutos',
+      '$1 minutes ago',
+      'hace $1 minutos',
+      '$1 minuti fa',
+      '$1 分钟前',
+      'il y a $1 minutes',
+      'vor $1 Minuten'
+    ]
+  },
+  {
+    regex: /^Salvo (just now|agora mesmo|ahora mismo|proprio ora|刚刚|à l’instant|gerade eben)$/i,
+    templates: [
+      'Guardado agora mesmo',
+      'Saved just now',
+      'Guardado ahora mismo',
+      'Salvato proprio ora',
+      '刚刚已保存',
+      'Enregistré à l’instant',
+      'Gerade eben gespeichert'
+    ]
+  },
+  {
+    regex: /^Salvo (\d+)\s+seconds ago$/i,
+    templates: [
+      'Guardado há $1 segundos',
+      'Saved $1 seconds ago',
+      'Guardado hace $1 segundos',
+      'Salvato $1 secondi fa',
+      '$1 秒前已保存',
+      'Enregistré il y a $1 secondes',
+      'Vor $1 Sekunden gespeichert'
+    ]
+  },
+  {
+    regex: /^Salvo (\d+)\s+minutes ago$/i,
+    templates: [
+      'Guardado há $1 minutos',
+      'Saved $1 minutes ago',
+      'Guardado hace $1 minutos',
+      'Salvato $1 minuti fa',
+      '$1 分钟前已保存',
+      'Enregistré il y a $1 minutes',
+      'Vor $1 Minuten gespeichert'
+    ]
+  },
+  {
+    regex: /^Salvo (\d{1,2}:\d{2})$/i,
+    templates: [
+      'Guardado às $1',
+      'Saved at $1',
+      'Guardado a las $1',
+      'Salvato alle $1',
+      '已保存于 $1',
+      'Enregistré à $1',
+      'Gespeichert um $1'
+    ]
+  },
+  {
+    regex: /^💳 Fatura Dia (\d+)$/i,
+    templates: [
+      '💳 Fatura Dia $1',
+      '💳 Statement Day $1',
+      '💳 Factura Día $1',
+      '💳 Estratto Conto Giorno $1',
+      '💳 账单日 $1日',
+      '💳 Facture Jour $1',
+      '💳 Abrechnung Tag $1'
     ]
   },
   {
@@ -5466,18 +6134,45 @@ export function translateString(str, lang) {
     }
   }
 
-  // 5. Substituição parcial ordenada das frases mais longas para as mais curtas
+  // 5. Substituição parcial ordenada das frases mais longas para as mais curtas (respeitando fronteiras de palavra)
+  const replaceWholeTokens = (source, token, replacement) => {
+    if (!source.includes(token)) return source;
+    const isLetter = (ch) => ch && /[a-zA-ZÀ-ÿ]/.test(ch);
+    const firstIsLetter = isLetter(token[0]);
+    const lastIsLetter = isLetter(token[token.length - 1]);
+    let out = '';
+    let pos = 0;
+    while (pos < source.length) {
+      const found = source.indexOf(token, pos);
+      if (found === -1) {
+        out += source.slice(pos);
+        break;
+      }
+      const prevChar = found > 0 ? source[found - 1] : '';
+      const nextChar = found + token.length < source.length ? source[found + token.length] : '';
+      const validStart = !firstIsLetter || !isLetter(prevChar);
+      const validEnd = !lastIsLetter || !isLetter(nextChar);
+      if (validStart && validEnd) {
+        out += source.slice(pos, found) + replacement;
+      } else {
+        out += source.slice(pos, found + token.length);
+      }
+      pos = found + token.length;
+    }
+    return out;
+  };
+
   let result = str;
   for (const [ptPhrase, translations] of SORTED_PHRASE_ENTRIES) {
     if (result.includes(ptPhrase) && translations[idx]) {
-      result = result.split(ptPhrase).join(translations[idx]);
+      result = replaceWholeTokens(result, ptPhrase, translations[idx]);
     }
   }
 
   const wordPairs = WORD_REPLACEMENTS[lang] || [];
   for (const [ptWord, targetWord] of wordPairs) {
     if (result.includes(ptWord)) {
-      result = result.split(ptWord).join(targetWord);
+      result = replaceWholeTokens(result, ptWord, targetWord);
     }
   }
 

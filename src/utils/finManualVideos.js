@@ -91,13 +91,13 @@ export const FIN_MANUAL_VIDEOS = [
       },
       {
         step: 2,
-        badge: 'Parâmetros Iniciais: 50% Fixas, 20% Lazer, 20% Educação, 0% Invest. e 10% Reserva',
+        badge: 'Botão Único Modo: R$ ⇄ % + Parâmetros 50-20-20-0-10 e Subcategorias',
         activeFieldId: 'meta_cat',
         cursorPos: { x: 40, y: 78 },
-        visualTitle: '🎛️ Princípio Inicial 50-20-20-0-10 + Modo [R$ | %]',
-        visualDetail: 'Para todo cadastro novo, as metas já vêm iniciadas em 50% Despesas Fixas, 20% Lazer, 20% Educação, 0% Investimentos e 10% Reserva de Emergência.',
+        visualTitle: '🎛️ Botão Único "Modo: R$ ⇄ %" + Metas por Categoria e Subcategoria',
+        visualDetail: 'Alterne todas as metas entre Reais (R$) e Porcentagem (%) com 1 clique e expanda cada categoria para definir tetos das subcategorias!',
         narration:
-          'Na tabela, cada linha é um pote do seu bolso e já começa com nossos parâmetros recomendados: cinquenta por cento para Despesas Fixas, vinte por cento para Lazer, vinte por cento para Educação, zero por cento para Investimentos e dez por cento para Reserva de Emergência! E se você quiser personalizar, basta escolher na coluna Modo entre R cifrão ou Porcentagem e digitar sua meta!',
+          'Na tabela, cada linha começa com o princípio recomendado cinquenta, vinte, vinte, zero e dez! No topo da tabela, você tem o botão único Modo R cifrão e Porcentagem para trocar todas as categorias e subcategorias de uma só vez. E clicando na categoria, você também pode definir metas para cada subcategoria!',
         pose: 'wallet'
       },
       {
@@ -168,13 +168,13 @@ export const FIN_MANUAL_VIDEOS = [
       {
         step: 3,
         viewMode: 'form',
-        badge: 'Linha 2: Data despesa (sistema) e Cartão (opcional)',
+        badge: 'Linha 2: Data despesa (sistema) e Cartão / Forma de Pagamento (Alerta Dívida Futura)',
         activeFieldId: 'data_despesa',
         cursorPos: { x: 52, y: 36 },
-        visualTitle: '📅 Campo 3: Data despesa (sistema)  |  💳 Campo 4: Cartão (opcional)',
-        visualDetail: 'A Data despesa (sistema) registra o lançamento no sistema. Ao lado, em Cartão (opcional), escolha o cartão para preencher o vencimento automaticamente.',
+        visualTitle: '📅 Data despesa  |  💳 Cartão / Forma de Pagamento (⚠️ Cartão = Dívida Futura!)',
+        visualDetail: 'Ao escolher um Cartão de Crédito, o sistema avisa na hora que você está criando uma DÍVIDA FUTURA para o próximo mês! Já Dinheiro, PIX e Débito saem à vista.',
         narration:
-          'Na segunda linha, à esquerda está a Data despesa no sistema, que vem com o dia de hoje e registra quando você está lançando o gasto. Ao lado direito fica o Cartão opcional: se você selecionar o seu cartão aqui, o sistema já preenche automaticamente a Data de Vencimento da fatura lá embaixo!',
+          'Na segunda linha, à esquerda está a Data da despesa no sistema. Ao lado direito fica o Cartão ou Forma de Pagamento: sempre que você escolher um Cartão de Crédito, o sistema exibe um alerta lembrando que passar no cartão é uma Dívida Futura que vai cobrar do seu próximo salário! Já se escolher Dinheiro, PIX ou Débito, o pagamento é à vista sem criar dívida futura.',
         pose: 'wallet'
       },
       {
@@ -319,39 +319,39 @@ export const FIN_MANUAL_VIDEOS = [
       {
         step: 1,
         viewMode: 'form',
-        badge: 'Botão Verde + Nova Receita e Campo Descrição *',
+        badge: 'Botão Verde + Nova Receita e Campo Descrição * (Linha 1 - Esquerda)',
         activeFieldId: 'rec_desc',
         typedValue: 'Salário Mensal Empresa',
         cursorPos: { x: 25, y: 26 },
         visualTitle: '➕ Botão "+ Nova Receita"  |  📝 Campo 1: Descrição *',
         visualDetail: 'Clique no botão verde + Nova Receita no topo direito e digite a Descrição da entrada (ex: Salário, Venda, Freelance).',
         narration:
-          'Bem-vindo à tela de Receitas, onde registramos todo o dinheiro que entra no seu bolso! Ao clicar no botão verde Nova Receita no canto superior direito, abre este formulário. No primeiro campo à esquerda, chamado Descrição, você escreve de onde veio o dinheiro, como Salário, Venda ou Freelance.',
+          'Bem-vindo à tela de Receitas, onde registramos todo o dinheiro que entra no seu bolso! Ao clicar no botão verde Nova Receita no canto superior direito, abre este formulário. Na primeira linha à esquerda, no campo Descrição, você escreve de onde veio o dinheiro, como Salário, Venda ou Freelance.',
         pose: 'wallet'
       },
       {
         step: 2,
         viewMode: 'form',
-        badge: 'Campo Quantidade de Títulos * (Repetição Mensal Automática)',
-        activeFieldId: 'rec_qtd',
+        badge: 'Linha 1 - Direita: Campo Valor * ao Lado da Descrição',
+        activeFieldId: 'rec_valor_data',
+        typedValue: '8000.00',
         cursorPos: { x: 72, y: 26 },
-        visualTitle: '🔢 Campo 2: Quantidade de Títulos * (De 1 até 60 meses)',
-        visualDetail: 'Se for um recebimento único, deixe 1. Se for um contrato ou salário de vários meses (ex: 6 ou 12), ele já cria os meses seguintes sozinho!',
+        visualTitle: '💵 Campo 2: Valor * (Logo ao lado da Descrição na Linha 1)',
+        visualDetail: 'Digite o Valor recebido em reais logo ao lado da Descrição para agilizar o seu lançamento.',
         narration:
-          'Ao lado direito da Descrição está o campo Quantidade de Títulos: se você recebeu esse valor apenas uma vez, deixe o número um. Mas se você fechou um serviço ou quer lançar seu salário para os próximos seis ou doze meses de uma vez, basta digitar a quantidade de meses aqui que o sistema cria todos os lançamentos mensais consecutivos para você!',
+          'Logo ao lado direito da Descrição, ainda na primeira linha, fica o campo Valor: aqui você digita quanto dinheiro entrou na sua conta, por exemplo oito mil reais de salário!',
         pose: 'coin'
       },
       {
         step: 3,
         viewMode: 'form',
-        badge: 'Linha 2: Campos Valor * e Data *',
-        activeFieldId: 'rec_valor_data',
-        typedValue: '8000.00',
+        badge: 'Linha 2: Campos Quantidade de Títulos * e Data *',
+        activeFieldId: 'rec_qtd',
         cursorPos: { x: 35, y: 44 },
-        visualTitle: '💵 Campo 3: Valor *  |  📅 Campo 4: Data *',
-        visualDetail: 'Digite o valor recebido em reais e escolha a data em que o dinheiro entrou na sua conta.',
+        visualTitle: '🔢 Campo 3: Quantidade de Títulos *  |  📅 Campo 4: Data *',
+        visualDetail: 'Em Quantidade de Títulos deixe 1 para ganho único ou digite 6/12 para repetir nos próximos meses. Ao lado, escolha a Data.',
         narration:
-          'Na segunda linha, à esquerda temos o campo Valor, onde você digita quanto entrou em reais. E à direita temos o campo Data, onde você seleciona no calendário o dia exato em que o dinheiro caiu na sua conta.',
+          'Na segunda linha, à esquerda temos a Quantidade de Títulos: deixe um para ganho único ou digite seis ou doze para o sistema criar os meses seguintes sozinho! E à direita, no campo Data, escolha o dia em que o dinheiro entrou na conta.',
         pose: 'wallet'
       },
       {
@@ -437,34 +437,34 @@ export const FIN_MANUAL_VIDEOS = [
   {
     id: 'dashboard',
     pageGroup: '/dashboard',
-    partLabel: '🎬 Vídeo Completo: Como Usar o Dashboard e Importar Planilha',
-    title: 'Dashboard: Filtro de Período, 4 Cartões, Metas e Importar Planilha',
+    partLabel: '🎬 Vídeo Completo: 5 Cartões do Fluxo de Caixa, Guia Inicial, Jogo de Cards e Planilha',
+    title: 'Dashboard: 5 Cartões do Fluxo de Caixa, Guia Inicial, Jogo de Cards e Importar Planilha',
     shortLabel: '📊 Dashboard',
     route: '/dashboard',
     mp4Url: '/videos/manual/dashboard.mp4',
     mascotPose: 'gold',
-    screenHeader: '📊 Dashboard • Visão Geral Completa',
+    screenHeader: '📊 Dashboard • Visão Geral e Fluxo de Caixa',
     scenes: [
       {
         step: 1,
-        badge: 'Escolhendo o Mês, Ano e Moeda no Topo do Dashboard',
+        badge: 'Botões do Topo: Guia Inicial, Jogo de Cards, Vídeo-Aula e Filtro de Mês/Ano',
         activeFieldId: 'filtro_mes',
-        cursorPos: { x: 88, y: 12 },
-        visualTitle: '📅 Seletor de Mês, Ano e Moeda Comercial no Topo',
-        visualDetail: 'Use o seletor no canto superior direito para escolher qual mês e ano você deseja inspecionar.',
+        cursorPos: { x: 68, y: 12 },
+        visualTitle: '✨ Guia Inicial • 🃏 Jogo de Cards • 🎬 Vídeo-Aula • 📅 Seletor de Mês/Ano',
+        visualDetail: 'No topo do Dashboard você abre o Guia Inicial passo a passo, brinca no Jogo de Cards 3D de finanças, assiste à Vídeo-Aula (1x/1.25x/1.5x) e escolhe o Mês/Ano.',
         narration:
-          'Aqui na tela de Dashboard você tem o painel geral do seu dinheiro! No canto superior direito, você pode escolher a Moeda de visualização e selecionar exatamente qual Mês e qual Ano quer analisar.',
+          'Aqui na tela de Dashboard você tem o comando completo do seu bolso! No topo direito, você pode abrir a qualquer momento o Guia Inicial com letras grandes, jogar o nosso Jogo de Cards de perguntas e respostas sobre finanças pessoais, assistir à Vídeo-Aula com controle de velocidade e escolher o Mês e Ano que deseja analisar.',
         pose: 'coin'
       },
       {
         step: 2,
-        badge: 'Os 4 Cartões Principais: Receitas, Despesas, Saldo Final e Percentual Sobra',
+        badge: 'Os 5 Cartões do Fluxo de Caixa: Sobra Anterior, Entrou, Saiu, Caixa Hoje e Performance',
         activeFieldId: 'cards_resumo',
         cursorPos: { x: 50, y: 38 },
-        visualTitle: '💳 Receitas (Verde) • Despesas (Vermelho) • Saldo Final • Percentual Sobra',
-        visualDetail: 'Os 4 cartões calculam sozinhos tudo o que entrou, tudo o que saiu, o saldo líquido e quantos por cento da sua renda sobraram no mês.',
+        visualTitle: '💰 1. Sobrou Mês Ant. • 2. Entrou • 3. Saiu • 4. Disponível Hoje • 5. Performance',
+        visualDetail: 'Os 5 cartões numerados mostram passo a passo: quanto veio do mês passado + quanto entrou - quanto saiu = quanto você tem livre hoje no caixa!',
         narration:
-          'Logo abaixo ficam os quatro cartões principais: o primeiro soma todas as suas Receitas do mês; o segundo soma todas as suas Despesas; o terceiro mostra o seu Saldo Final livre; e o quarto mostra o Percentual de Sobra, ou seja, quantos por cento do seu dinheiro você conseguiu economizar!',
+          'Logo abaixo ficam os cinco cartões numerados do seu Fluxo de Caixa: o cartão um mostra quanto Sobrou do Mês Anterior; o dois soma tudo o que Entrou Este Mês; o três soma tudo o que Saiu Este Mês; o quatro entrega na hora quanto está Disponível no Caixa Hoje; e o quinto mostra a Performance da sua Renda no mês!',
         pose: 'wallet'
       },
       {
@@ -482,9 +482,9 @@ export const FIN_MANUAL_VIDEOS = [
         step: 4,
         badge: 'Botão Verde Importar Planilha no Topo do Dashboard',
         activeFieldId: 'btn_importar',
-        cursorPos: { x: 70, y: 12 },
+        cursorPos: { x: 75, y: 12 },
         visualTitle: '📥 Botão Verde "Importar Planilha" (Excel / CSV)',
-        visualDetail: 'Traga seus lançamentos de uma planilha pronta e marque a opção de ignorar títulos zerados se desejar.',
+        visualDetail: 'Traga seus lançamentos de uma planilha pronta em segundos e marque a opção de ignorar títulos zerados se desejar.',
         narration:
           'E se você já anotava suas contas em uma planilha do Excel, basta clicar no botão verde Importar Planilha aqui no topo: você escolhe o arquivo do seu computador, pode marcar a opção de ignorar lançamentos com valor zero e importa tudo de uma vez!',
         pose: 'gold'
@@ -494,45 +494,45 @@ export const FIN_MANUAL_VIDEOS = [
   {
     id: 'cartoes',
     pageGroup: '/cartoes',
-    partLabel: '🎬 Vídeo Completo: Controle de Cartões e Faturas de Janeiro a Dezembro',
-    title: 'Cartões: Como Cadastrar Cartões, Lançar Faturas Mensais e Ver Compras',
-    shortLabel: '💳 Cartões',
+    partLabel: '🎬 Vídeo Completo: 1. Cartões de Crédito (Faturas Futuras) e 2. À Vista / Dinheiro / PIX',
+    title: 'Formas de Pagamento: Cartões de Crédito (Dívida Futura) vs. Pagamentos à Vista (Dinheiro, PIX, Débito e Vales)',
+    shortLabel: '💳 Formas de Pagto',
     route: '/cartoes',
     mp4Url: '/videos/manual/cartoes.mp4',
     mascotPose: 'wallet',
-    screenHeader: '💳 Controle de Cartões',
+    screenHeader: '💳 Formas de Pagamento (Cartões e À Vista)',
     scenes: [
       {
         step: 1,
-        badge: 'Botão Verde + Novo Cartão e Nome do Cartão na Tabela',
+        badge: 'Bloco 1: Cartões de Crédito (Faturas Futuras — Dívida Futura D+30)',
         activeFieldId: 'card_nome',
-        cursorPos: { x: 74, y: 12 },
-        visualTitle: '➕ Botão "+ Novo Cartão" e Coluna CARTÕES',
-        visualDetail: 'Clique no botão verde + Novo Cartão no topo, digite o nome do banco na primeira coluna da tabela e escolha o Ano.',
+        cursorPos: { x: 45, y: 35 },
+        visualTitle: '💳 1. Cartões de Crédito (Faturas Futuras — Lembre-se: É Dívida Futura!)',
+        visualDetail: 'Cadastre seus cartões de crédito e escolha o dia de vencimento da fatura. Tudo o que passar aqui vira uma conta obrigatória no próximo mês!',
         narration:
-          'Na tela de Controle de Cartões você enxerga as faturas do ano inteiro de janeiro a dezembro! Para começar, clique no botão verde Novo Cartão lá no topo e digite o nome do seu cartão na primeira coluna da tabela, como Nubank ou Itaú.',
+          'Na tela de Formas de Pagamento separamos tudo em dois blocos muito claros para você não cair em armadilhas! No primeiro bloco ficam os seus Cartões de Crédito, que geram Fatura Futura. Lembre-se sempre: passar o cartão de crédito é fazer uma Dívida Futura que será cobrada do seu próximo salário!',
         pose: 'wallet'
       },
       {
         step: 2,
-        badge: 'Valores Automáticos das Compras vs. Edição Manual por Mês',
+        badge: 'Bloco 2: À Vista, Débito & Benefícios (Dinheiro Fixo, PIX, Débito e Ticket)',
         activeFieldId: 'card_datas',
-        cursorPos: { x: 55, y: 60 },
-        visualTitle: '📅 Colunas dos Meses (Janeiro a Dezembro) + Link "Ver compras desta fatura"',
-        visualDetail: 'Todas as despesas vinculadas ao cartão aparecem somadas automaticamente no mês da fatura, e você pode clicar em "compras" para ver cada item!',
+        cursorPos: { x: 50, y: 78 },
+        visualTitle: '⚡ 2. À Vista, Débito & Benefícios (Saída Imediata D+0 — Sem Dívida Futura)',
+        visualDetail: 'A linha Dinheiro já vem fixa no sistema! Você também pode adicionar PIX, Cartão de Débito e Vale Refeição/Alimentação com 1 clique.',
         narration:
-          'Toda vez que você cadastra uma despesa e seleciona esse cartão, o sistema soma o valor automaticamente dentro do mês correspondente aqui na tabela! Você pode clicar no link azul embaixo do valor para abrir uma janela com todas as compras daquela fatura, ou digitar um valor manualmente se preferir.',
+          'Já no segundo bloco ficam os pagamentos À Vista, Débito e Benefícios, que saem na mesma hora da conta sem gerar fatura futura! A forma Dinheiro já vem fixa de fábrica para você, e com um clique nos botões rápidos você adiciona PIX, Cartão de Débito ou Ticket Alimentação!',
         pose: 'coin'
       },
       {
         step: 3,
-        badge: 'Clicando no Botão Azul Salvar Alterações',
+        badge: 'Conferindo Compras de Cada Mês e Salvando Alterações',
         activeFieldId: 'card_salvar',
         cursorPos: { x: 90, y: 12 },
-        visualTitle: '💾 Botão Azul "Salvar Alterações" e Coluna TOTAL',
-        visualDetail: 'Ao terminar de criar um cartão ou ajustar um valor, clique no botão azul Salvar Alterações no canto superior direito.',
+        visualTitle: '💾 Tabela Completa de Janeiro a Dezembro Sem Rolagem + Botão Salvar',
+        visualDetail: 'Veja os 12 meses do ano inteiro na mesma tela, clique nos valores para abrir os itens lançados e clique em Salvar Alterações.',
         narration:
-          'A última coluna à direita soma o Total anual de cada cartão e a linha de baixo mostra o Total geral de todas as faturas de cada mês. Sempre que adicionar um cartão ou editar um valor, lembre-se de clicar no botão azul Salvar Alterações no topo direito!',
+          'Nas duas tabelas você enxerga os doze meses de janeiro a dezembro lado a lado! Basta clicar sobre qualquer mês preenchido para ver a lista exata de compras daquela fatura ou forma à vista, e clicar no botão azul Salvar Alterações no topo direito quando criar um item novo!',
         pose: 'gold'
       }
     ]
@@ -575,34 +575,34 @@ export const FIN_MANUAL_VIDEOS = [
   {
     id: 'relatorios',
     pageGroup: '/relatorios',
-    partLabel: '🎬 Vídeo Completo: Relatórios Personalizáveis (8 Gráficos) e Calendário Térmico',
-    title: 'Relatórios: Como Personalizar os 8 Gráficos, Filtrar Períodos e Ler o Mapa de Calor',
+    partLabel: '🎬 Vídeo Completo: Explicação Simples do Professor FIN, Orçamento e Custo de Vida',
+    title: 'Relatórios: Explicação Simples do Professor FIN, Acompanhamento de Orçamento e Custo de Vida',
     shortLabel: '📑 Relatórios',
     route: '/relatorios',
     mp4Url: '/videos/manual/relatorios.mp4',
     mascotPose: 'bill',
-    screenHeader: '📑 Relatórios Financeiros',
+    screenHeader: '📑 Relatórios Financeiros e Guia de Saída das Dívidas',
     scenes: [
       {
         step: 1,
-        badge: 'Painel Personalizar Relatório (Grade 2x4 com 8 Gráficos)',
+        badge: 'Explicação Simples do Professor FIN (Termômetro do Mês e Alerta do Cartão)',
         activeFieldId: 'rel_painel',
-        cursorPos: { x: 50, y: 45 },
-        visualTitle: '🎛️ Botão "Mostrar Opções" e Grade 2x4 de Gráficos Analíticos',
-        visualDetail: 'Clique em Mostrar Opções para marcar ou desmarcar quais dos 8 relatórios visuais você deseja ver na tela.',
+        cursorPos: { x: 50, y: 32 },
+        visualTitle: '🎓 Explicação Simples do Professor FIN + 3 Passos para Sair das Dívidas',
+        visualDetail: 'Logo no topo, o Professor FIN analisa suas contas em linguagem bem simples, mostra quanto você usou no Cartão (Dívida Futura) e dá 3 passos para sair das dívidas!',
         narration:
-          'Na tela de Relatórios Financeiros, você tem oito análises completas! Clicando em Mostrar Opções no quadro Personalizar Relatório, você escolhe quais gráficos quer exibir na tela, como Acompanhamento de Orçamento, Custo de Vida, Compromissos Essenciais e Construção Patrimonial.',
+          'Na tela de Relatórios Financeiros, logo no topo você encontra a Explicação Simples do Professor FIN! Ele analisa automaticamente quanto entrou, quanto saiu e quanto você passou no cartão de crédito, lembrando que cartão é dívida futura, e mostra três passos super fáceis para você sair das dívidas e fazer seu dinheiro sobrar!',
         pose: 'bill'
       },
       {
         step: 2,
-        badge: 'Calendário Térmico de Gastos Diários (Mapa de Calor)',
+        badge: 'Acompanhamento de Orçamento, Custo de Vida e Mapa de Calor (Grade 2x4)',
         activeFieldId: 'rel_export',
-        cursorPos: { x: 50, y: 75 },
-        visualTitle: '🔥 Calendário Térmico de Gastos Diários e Filtros de Período',
-        visualDetail: 'Veja no calendário quais dias do mês foram econômicos (verde) e em quais dias houve maior concentração de despesas (vermelho).',
+        cursorPos: { x: 50, y: 72 },
+        visualTitle: '📊 Acompanhamento de Orçamento • Análise de Custo de Vida • Calendário Térmico',
+        visualDetail: 'Escolha entre os 8 relatórios analíticos para comparar o Orçamento Planejado vs. Real, descobrir seu Custo de Vida essencial e ver o Calendário Térmico.',
         narration:
-          'E no Calendário Térmico de Gastos Diários, você enxerga cada dia do mês pintado por cor: verde nos dias em que você gastou pouquinho, amarelo nos dias moderados e vermelho nos dias de gasto mais alto!',
+          'E logo abaixo você personaliza os oito relatórios visuais: em Acompanhamento de Orçamento você vê se respeitou o teto de cada categoria; em Análise de Custo de Vida descobre quanto custa manter sua casa funcionando todo mês; e no Calendário Térmico vê os dias econômicos em verde e os dias de maior gasto em vermelho!',
         pose: 'gold'
       }
     ]
@@ -680,34 +680,34 @@ export const FIN_MANUAL_VIDEOS = [
   {
     id: 'configuracoes',
     pageGroup: '/configuracoes',
-    partLabel: '🎬 Vídeo Completo: Perfil, Categorias Personalizadas e Segurança',
-    title: 'Configurações: Como Ajustar Perfil, Criar Categorias/Subcategorias e Senha',
+    partLabel: '🎬 Vídeo Completo: Perfil, Subcategorias (R$ ⇄ %), Guia Inicial e Canal de Sugestões',
+    title: 'Configurações: Perfil, Metas de Subcategorias, Rever Guia Inicial e Sugestões',
     shortLabel: '⚙️ Configurações',
     route: '/configuracoes',
     mp4Url: '/videos/manual/configuracoes.mp4',
     mascotPose: 'wallet',
-    screenHeader: '⚙️ Configurações da Conta',
+    screenHeader: '⚙️ Configurações da Conta e Canal de Sugestões',
     scenes: [
       {
         step: 1,
-        badge: 'Aba Perfil: Nome, Foto, Telefone com DDI e Tema Visual',
+        badge: 'Aba Perfil, Botão Rever Guia Inicial, Tema Visual e 8 Idiomas',
         activeFieldId: 'cfg_perfil',
         cursorPos: { x: 30, y: 55 },
-        visualTitle: '👤 Aba Perfil: Seus Dados Pessoais, DDI do País e Aparência',
-        visualDetail: 'Na primeira aba você altera seu nome, foto de perfil, telefone com o código do seu país e escolhe entre Tema Claro ou Escuro.',
+        visualTitle: '👤 Aba Perfil + Botão "✨ Rever Guia Inicial" + Tema Claro/Escuro',
+        visualDetail: 'Na primeira aba você altera nome, foto, telefone com DDI, escolhe entre Tema Claro/Escuro, troca o idioma e pode reabrir o Guia Inicial a qualquer momento.',
         narration:
-          'Na tela de Configurações temos três abas muito fáceis de usar! Na primeira aba, chamada Perfil, você pode colocar sua foto, atualizar seu nome, seu telefone escolhendo o país e alternar entre o Tema Claro e o Tema Escuro.',
+          'Na tela de Configurações você deixa o sistema do seu jeito! No topo você tem o botão Rever Guia Inicial para rever os passos básicos quando quiser. Na aba Perfil você atualiza seu nome, foto, telefone com código do país e alterna entre Tema Claro, Tema Escuro e oito idiomas.',
         pose: 'wallet'
       },
       {
         step: 2,
-        badge: 'Aba Categorias e Aba Segurança (Troca de Senha)',
+        badge: 'Aba Categorias (Metas R$ ⇄ %), Segurança e Canal de Sugestões (financasfacil10@gmail.com)',
         activeFieldId: 'cfg_cats',
         cursorPos: { x: 72, y: 55 },
-        visualTitle: '🏷️ Aba Categorias (Criar Novas Categorias e Subcategorias) + Aba Segurança',
-        visualDetail: 'Na aba Categorias você pode criar novos potes de gastos ou adicionar subcategorias personalizadas, e na aba Segurança altera sua senha.',
+        visualTitle: '🏷️ Categorias & Subcategorias (Modo R$ ⇄ %) + 💬 Canal de Sugestões',
+        visualDetail: 'Crie categorias e subcategorias com metas em R$ ou %, gerencie sua senha em Segurança e envie sugestões direto para financasfacil10@gmail.com!',
         narration:
-          'Clicando na segunda aba, chamada Categorias, você pode criar novas categorias ou adicionar novas subcategorias personalizadas com a cor que quiser para usar lá em Despesas e no Orçamento! E na terceira aba, Segurança, você pode alterar sua senha de acesso quando desejar.',
+          'Na aba Categorias você cria novas categorias e subcategorias com metas em reais ou porcentagem usando o botão único de modo! Na aba Segurança você altera sua senha, e logo abaixo na página você conta com o nosso Canal Direto de Sugestões para enviar suas ideias para financasfacil10@gmail.com!',
         pose: 'gold'
       }
     ]
@@ -715,34 +715,34 @@ export const FIN_MANUAL_VIDEOS = [
   {
     id: 'fin_quiz',
     pageGroup: 'quiz',
-    partLabel: '🎬 Vídeo Completo: Como Usar o Quiz "Posso Gastar?" e Letras Inclusivas',
-    title: 'Quiz "Posso Gastar?" e Acessibilidade do FIN (A-/A+)',
-    shortLabel: '🎮 Quiz & FIN',
+    partLabel: '🎬 Vídeo Completo: Professor FIN (3 Telas Simples), Quiz "Posso Gastar?" e Jogo de Cards 3D',
+    title: 'Professor FIN (Análise ao Vivo), Quiz "Posso Gastar?" e Jogo de Cards 3D de Finanças',
+    shortLabel: '🎮 Quiz & Cards',
     route: 'quiz',
     mp4Url: '/videos/manual/fin_quiz.mp4',
     mascotPose: 'gold',
-    screenHeader: '🎓 Assistente FIN • Quiz: Posso Gastar?',
+    screenHeader: '🎓 Professor FIN • Quiz Posso Gastar? & Jogo de Cards 3D',
     scenes: [
       {
         step: 1,
-        badge: 'Preenchendo os 3 Campos do Quiz "Posso Gastar?"',
+        badge: 'Professor FIN em 3 Partes Simples + Análise Automática das Suas Contas',
         activeFieldId: 'quiz_item',
-        cursorPos: { x: 45, y: 48 },
-        visualTitle: '🍽️ Campo 1 (O que comprar), Campo 2 (Valor e Pote) e Campo 3 (Necessidade ou Desejo)',
-        visualDetail: 'Antes de fazer uma compra por impulso, digite o item, o valor, a categoria do seu Orçamento e marque se é Almoço (Necessidade) ou Balinha (Desejo).',
+        cursorPos: { x: 35, y: 45 },
+        visualTitle: '🎓 Parte 1: Suas Contas Hoje (Termômetro do Mês + Alerta do Cartão)',
+        visualDetail: 'Ao abrir a ajuda do FIN, ele analisa na hora quanto você ganhou, quanto gastou e quanto passou no Cartão (Dívida Futura), com letras grandes (A-/A+)!',
         narration:
-          'O nosso Quiz Posso Gastar ajuda você a decidir antes de abrir a carteira! Basta preencher no campo um o que você quer comprar, no campo dois quanto custa e de qual pote do Orçamento vai sair, e no campo três marcar se é uma Necessidade ou um Desejo.',
+          'Quando você clica no Professor FIN no canto da tela, ele abre em três partes super simples e com letras grandes! Na primeira parte, chamada Suas Contas Hoje, eu analiso suas contas na hora e te aviso se você está economizando ou se precisa dar uma segurada no cartão de crédito, que é uma dívida futura!',
         pose: 'coin'
       },
       {
         step: 2,
-        badge: 'Clicando em Ver se Sobra Balinha no Pote!',
+        badge: 'Botão Destacado "🍬 Posso Gastar?" e o Novo "🃏 Jogo de Cards" 3D',
         activeFieldId: 'quiz_btn',
-        cursorPos: { x: 50, y: 80 },
-        visualTitle: '🍬 Diagnóstico Completo (Ou Aviso do que Falta Preencher no Orçamento)',
-        visualDetail: 'O FIN consulta seu Orçamento real na hora e responde em Verde, Amarelo ou Vermelho — e se faltar configurar o Orçamento, ele te explica o que falta!',
+        cursorPos: { x: 65, y: 78 },
+        visualTitle: '🍬 Simulador "Posso Gastar?" + 🃏 Jogo de Cards 3D (Perguntas e Respostas)',
+        visualDetail: 'Simule qualquer compra antes de abrir a carteira no botão Posso Gastar e clique em Jogo de Cards para virar as 12 cartas 3D e aprender sobre Selic, CDB vs Poupança e Dívidas!',
         narration:
-          'Ao clicar no botão Ver se Sobra Balinha no Pote, eu olho o seu Orçamento na mesma hora e te digo se a compra cabe com folga ou se vai estourar a meta! E se você ainda não tiver preenchido o seu Orçamento, eu te mostro uma listinha explicando exatamente o que falta preencher!',
+          'No botão amarelo destacado Posso Gastar, você simula qualquer compra antes de abrir a carteira para saber se cabe no orçamento! E clicando no Jogo de Cards, você brinca virando doze cartas em três D com perguntas e respostas super fáceis sobre cartão de crédito, Reserva de Emergência, Taxa Selic e se rende mais Poupança ou CDB!',
         pose: 'gold'
       }
     ]

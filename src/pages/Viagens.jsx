@@ -2384,9 +2384,9 @@ const Viagens = () => {
                               </td>
 
                               <td className="py-3.5 px-3">
-                                <div className="font-bold text-custom-main">{item.descricao}</div>
+                                <div className="font-bold text-custom-main" data-no-translate="true">{item.descricao}</div>
                                 {item.observacoes && (
-                                  <div className="text-xs text-gray-400 mt-0.5">{item.observacoes}</div>
+                                  <div className="text-xs text-gray-400 mt-0.5" data-no-translate="true">{item.observacoes}</div>
                                 )}
                               </td>
 

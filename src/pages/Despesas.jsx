@@ -151,6 +151,10 @@ const Despesas = () => {
     cartao: '',
     cartaoId: ''
   });
+  // Modal para escolher o mês de inserção quando Mês de Vencimento !== Mês de Lançamento
+  const [modalEscolhaMes, setModalEscolhaMes] = useState(null);
+  // Modal para perguntar ao editar uma parcela se deseja alterar apenas ela ou também as demais parcelas
+  const [modalEdicaoParcela, setModalEdicaoParcela] = useState(null);
 
   // Função para obter as subcategorias disponíveis para uma dada categoria (Baseada no estado atual)
   const getAvailableSubcategories = (categoryName) => {
@@ -393,17 +397,52 @@ const Despesas = () => {
     return `${ano}-${mes}-${dia}`;
   };
 
-  const handleSubmit = e => {
-    e.preventDefault();
-    if (
-      !formulario.descricao ||
-      !formulario.valor ||
-      !formulario.categoria ||
-      !formulario.subcategoria
-    ) {
-      alert('Preencha a descrição, valor, categoria e subcategoria!');
-      return;
+  // Identifica se uma despesa faz parte de um parcelamento e localiza suas parcelas irmãs
+  const regexSufixoParcela = /^(.*?)\s*\((?:Parcela|Prestação|Installment|Cuota|Rata|分期|Échéance|Rate)\s+(\d+)\/(\d+)\)$/i;
+
+  const obterInfoParcelamento = (despesaAlvo, listaCompleta = despesas) => {
+    if (!despesaAlvo) return { ehParcela: false, baseDescricao: '', parcelaNumero: 1, totalParcelas: 1, irmas: [] };
+    const desc = String(despesaAlvo.descricao || '').trim();
+    const match = desc.match(regexSufixoParcela);
+    const baseDescricao = match ? match[1].trim() : desc;
+    const parcelaNumero = match ? parseInt(match[2], 10) : (parseInt(despesaAlvo.parcelaNumero, 10) || 1);
+    const totalParcelas = match ? parseInt(match[3], 10) : (parseInt(despesaAlvo.numeroParcelas, 10) || 1);
+
+    if (!match && (!despesaAlvo.parcelado || totalParcelas <= 1)) {
+      return { ehParcela: false, baseDescricao, parcelaNumero: 1, totalParcelas: 1, irmas: [] };
     }
+
+    const irmas = [];
+    for (const d of listaCompleta) {
+      if (d.id === despesaAlvo.id) continue;
+      if (despesaAlvo.grupoParcelamentoId && d.grupoParcelamentoId && d.grupoParcelamentoId === despesaAlvo.grupoParcelamentoId) {
+        const mIrma = String(d.descricao || '').trim().match(regexSufixoParcela);
+        const numIrma = mIrma ? parseInt(mIrma[2], 10) : (parseInt(d.parcelaNumero, 10) || 1);
+        irmas.push({ ...d, parcelaNumero: numIrma });
+        continue;
+      }
+      const mIrma = String(d.descricao || '').trim().match(regexSufixoParcela);
+      if (mIrma) {
+        const baseIrma = mIrma[1].trim();
+        const numIrma = parseInt(mIrma[2], 10);
+        const totIrma = parseInt(mIrma[3], 10);
+        if (baseIrma.toLowerCase() === baseDescricao.toLowerCase() && totIrma === totalParcelas) {
+          irmas.push({ ...d, parcelaNumero: numIrma });
+        }
+      }
+    }
+
+    return {
+      ehParcela: irmas.length > 0,
+      baseDescricao,
+      parcelaNumero,
+      totalParcelas,
+      irmas
+    };
+  };
+
+  // Processa a criação da despesa após confirmação do mês (ou diretamente quando no mesmo mês)
+  const processarCriacaoDespesa = (modoMesEscolhido = 'lancamento') => {
     const cartaoSelecionado = cartoes.find(c => c.nome === formulario.cartao || c.id === formulario.cartaoId);
     const cartaoNome = cartaoSelecionado ? cartaoSelecionado.nome : (formulario.cartao || '');
     const cartaoId = cartaoSelecionado ? cartaoSelecionado.id : '';
@@ -412,45 +451,42 @@ const Despesas = () => {
       (cartaoSelecionado.diaVencimento || cartaoSelecionado.valores?._diaVencimento)
     );
 
+    const dataLancOriginal = formulario.dataLancamento || formulario.data;
+    let dataVencBase = formulario.dataVencimento || '';
+    if (!dataVencBase && cartaoNome && temDiaFixo) {
+      const dataRef = formulario.dataCompra || dataLancOriginal;
+      dataVencBase = calcularDataVencimentoPorCartao(cartaoNome, dataRef) || adicionarMeses(dataRef, 1);
+    }
+
+    const usarMesVencimento = (modoMesEscolhido === 'vencimento' && Boolean(dataVencBase));
+    const grupoId = String(Date.now());
     let novasDespesas = [];
+
     if (formulario.parcelado) {
       const valorPorParcela = parseFloat(formulario.valor) / formulario.numeroParcelas;
       for (let i = 0; i < formulario.numeroParcelas; i++) {
-        const dataParcela = adicionarMeses(formulario.dataLancamento || formulario.data, i);
-        let dataVencParcela = formulario.dataVencimento ? adicionarMeses(formulario.dataVencimento, i) : '';
-        let mesFaturaParcela = '';
-
-        if (cartaoNome) {
-          if (temDiaFixo) {
-            if (dataVencParcela) {
-              mesFaturaParcela = dataVencParcela.slice(0, 7);
-            } else {
-              // Mês seguinte automático para compras no cartão com vencimento fixo (Regras A1 e A2)
-              const dataRef = formulario.dataCompra || formulario.dataLancamento || formulario.data;
-              dataVencParcela = adicionarMeses(dataRef, 1 + i);
-              mesFaturaParcela = dataVencParcela.slice(0, 7);
-            }
-          } else {
-            // Cartão/forma sem dia fixo (ex: PIX, Débito, Ticket): NÃO É FATURA!
-            dataVencParcela = formulario.dataVencimento ? adicionarMeses(formulario.dataVencimento, i) : '';
-            mesFaturaParcela = '';
-          }
-        }
+        const dataParcelaLanc = adicionarMeses(dataLancOriginal, i);
+        const dataVencParcela = dataVencBase ? adicionarMeses(dataVencBase, i) : '';
+        const dataEfetiva = usarMesVencimento ? (dataVencParcela || dataParcelaLanc) : dataParcelaLanc;
+        const mesFaturaParcela = (cartaoNome && temDiaFixo) ? dataEfetiva.slice(0, 7) : '';
 
         const novaDespesa = {
-          id: String(Date.now() + i), // ID único para cada parcela
+          id: String(Date.now() + i),
+          grupoParcelamentoId: grupoId,
+          parcelaNumero: i + 1,
+          alocacaoMes: usarMesVencimento ? 'vencimento' : 'lancamento',
           descricao: `${formulario.descricao} (Parcela ${i + 1}/${formulario.numeroParcelas})`,
           valor: valorPorParcela,
-          data: temDiaFixo ? (dataVencParcela || dataParcela) : dataParcela, // Effective grouping/reporting date
-          dataLancamento: dataParcela, // Original launch date
+          data: dataEfetiva, // Define em qual mês/fatura o título é alocado
+          dataLancamento: dataVencParcela ? dataLancOriginal : dataParcelaLanc, // Mantém a data original de lançamento (como compra no cartão)
           categoria: formulario.categoria,
           subcategoria: formulario.subcategoria,
           observacoes: formulario.observacoes,
           parcelado: formulario.parcelado,
           numeroParcelas: formulario.numeroParcelas,
           statusPagamento: (cartaoNome && !temDiaFixo) ? 'pago' : (formulario.statusPagamento || 'pendente'),
-          dataVencimento: dataVencParcela, // Data de vencimento para parcelas
-          dataCompra: formulario.dataCompra || '', // Data de compra para parcelas
+          dataVencimento: dataVencParcela,
+          dataCompra: formulario.dataCompra || '',
           somarNoOrcamento: formulario.somarNoOrcamento,
           cartao: cartaoNome,
           cartaoId: cartaoId,
@@ -459,41 +495,24 @@ const Despesas = () => {
         novasDespesas.push(novaDespesa);
       }
     } else {
-      const dataDesp = formulario.dataLancamento || formulario.data;
-      let dataVencFinal = formulario.dataVencimento || '';
-      let mesFaturaFinal = '';
-
-      if (cartaoNome) {
-        if (temDiaFixo) {
-          if (dataVencFinal) {
-            mesFaturaFinal = dataVencFinal.slice(0, 7);
-          } else {
-            // Mês seguinte automático para compras no cartão de crédito com dia fixo (Regra A1)
-            const dataRef = formulario.dataCompra || dataDesp;
-            dataVencFinal = adicionarMeses(dataRef, 1);
-            mesFaturaFinal = dataVencFinal.slice(0, 7);
-          }
-        } else {
-          // Sem dia fixo (ex: PIX, Débito, Ticket): NÃO É FATURA, é débito direto na conta!
-          mesFaturaFinal = '';
-          dataVencFinal = formulario.dataVencimento || '';
-        }
-      }
+      const dataEfetiva = usarMesVencimento ? (dataVencBase || dataLancOriginal) : dataLancOriginal;
+      const mesFaturaFinal = (cartaoNome && temDiaFixo) ? dataEfetiva.slice(0, 7) : '';
 
       const novaDespesa = {
         id: String(Date.now()),
+        alocacaoMes: usarMesVencimento ? 'vencimento' : 'lancamento',
         descricao: formulario.descricao,
         valor: parseFloat(formulario.valor),
-        data: temDiaFixo ? (dataVencFinal || dataDesp) : dataDesp, // Sem dia fixo: assume a data de lançamento da despesa!
-        dataLancamento: dataDesp, // Original launch date
+        data: dataEfetiva, // Define o mês/fatura escolhido pelo usuário
+        dataLancamento: dataLancOriginal, // Preserva sempre a data de lançamento
         categoria: formulario.categoria,
         subcategoria: formulario.subcategoria,
         observacoes: formulario.observacoes,
         parcelado: formulario.parcelado,
         numeroParcelas: formulario.numeroParcelas,
         statusPagamento: (cartaoNome && !temDiaFixo) ? 'pago' : (formulario.statusPagamento || 'pendente'),
-        dataVencimento: dataVencFinal, // Data de vencimento para despesa única
-        dataCompra: formulario.dataCompra || '', // Data da compra para despesa única
+        dataVencimento: dataVencBase,
+        dataCompra: formulario.dataCompra || '',
         somarNoOrcamento: formulario.somarNoOrcamento,
         cartao: cartaoNome,
         cartaoId: cartaoId,
@@ -502,12 +521,58 @@ const Despesas = () => {
       novasDespesas.push(novaDespesa);
     }
 
-    // Atualizar estado local imediatamente para feedback visual instantâneo
-    setDespesas([...despesas, ...novasDespesas]);
+    const listaAtualizada = [...despesas, ...novasDespesas];
+    setDespesas(listaAtualizada);
+    debouncedSave(listaAtualizada);
 
-    // Usar debounce para salvamento no servidor
-    debouncedSave([...despesas, ...novasDespesas]);
+    // Navega automaticamente para o mês escolhido da fatura/título
+    if (novasDespesas.length > 0) {
+      const { ano: anoAlvo, mes: mesAlvo } = extrairAnoMesDia(novasDespesas[0].data);
+      if (mesAlvo) setFiltroMes(mesAlvo);
+      if (anoAlvo) setFiltroAno(anoAlvo);
+    }
+
+    setModalEscolhaMes(null);
     resetarFormulario();
+  };
+
+  const handleSubmit = e => {
+    e.preventDefault();
+    if (
+      !formulario.descricao ||
+      !formulario.valor ||
+      !formulario.categoria ||
+      !formulario.subcategoria
+    ) {
+      alert(t('Preencha a descrição, valor, categoria e subcategoria!'));
+      return;
+    }
+
+    const cartaoSelecionado = cartoes.find(c => c.nome === formulario.cartao || c.id === formulario.cartaoId);
+    const cartaoNome = cartaoSelecionado ? cartaoSelecionado.nome : (formulario.cartao || '');
+    const temDiaFixo = Boolean(
+      cartaoSelecionado &&
+      (cartaoSelecionado.diaVencimento || cartaoSelecionado.valores?._diaVencimento)
+    );
+
+    const dataLancOriginal = formulario.dataLancamento || formulario.data;
+    let dataVencBase = formulario.dataVencimento || '';
+    if (!dataVencBase && cartaoNome && temDiaFixo) {
+      const dataRef = formulario.dataCompra || dataLancOriginal;
+      dataVencBase = calcularDataVencimentoPorCartao(cartaoNome, dataRef) || adicionarMeses(dataRef, 1);
+    }
+
+    // Se a data de vencimento não for no mesmo mês da data de lançamento, pergunta em qual mês o título deve ser inserido
+    if (dataVencBase && dataLancOriginal && dataVencBase.slice(0, 7) !== dataLancOriginal.slice(0, 7)) {
+      setModalEscolhaMes({
+        origem: 'novo',
+        dataLancamento: dataLancOriginal,
+        dataVencimento: dataVencBase
+      });
+      return;
+    }
+
+    processarCriacaoDespesa('lancamento');
   };
 
   const resetarFormulario = () => {
@@ -555,7 +620,6 @@ const Despesas = () => {
     });
     setMostrarFormulario(false);
     setMostrarBulkEditForm(false);
-    // setEditingItemId(null); // Garante que apenas uma edição inline esteja ativa - REMOVIDO: isso desativaria a edição imediatamente
   };
 
   const handleInlineChange = e => {
@@ -581,36 +645,46 @@ const Despesas = () => {
     });
   };
 
-  const handleInlineSave = id => {
+  // Executa a gravação da edição inline (com suporte a escopo 'unica' ou 'todas' as parcelas e escolha de mês)
+  const executarSalvamentoInline = (id, escopoParcelas = 'unica', modoMesEscolhido = 'lancamento') => {
     const valorNumerico = parseFloat(inlineEditForm.valor);
-    if (isNaN(valorNumerico) || valorNumerico <= 0) {
-      alert('Por favor, insira um valor válido maior que zero.');
-      return;
-    }
-
     let updatedDespesas = [...despesas];
     const index = updatedDespesas.findIndex(d => d.id === id);
     if (index === -1) return;
 
     const originalDespesa = updatedDespesas[index];
+    const infoParcela = obterInfoParcelamento(originalDespesa, updatedDespesas);
+    const dataLanc = inlineEditForm.dataLancamento || originalDespesa.dataLancamento || originalDespesa.data;
+    const dataVenc = inlineEditForm.dataVencimento || '';
+    const usarMesVencimento = (modoMesEscolhido === 'vencimento' && Boolean(dataVenc));
+    let dataAlvoNavegacao = '';
 
-    // Se o usuário marcou para parcelar durante a edição e anteriormente não era parcelado (ou mudou o número de parcelas)
+    // Se o usuário converteu uma despesa avulsa em parcelada durante a edição
     if (inlineEditForm.parcelado && inlineEditForm.numeroParcelas > 1 && !originalDespesa.parcelado) {
-      const numParcelas = parseInt(inlineEditForm.numeroParcelas);
+      const numParcelas = parseInt(inlineEditForm.numeroParcelas, 10);
       const valorPorParcela = parseFloat((valorNumerico / numParcelas).toFixed(2));
-      
-      // Remove a despesa original única e cria as parcelas
+      const grupoId = String(Date.now());
+      const cartaoNome = inlineEditForm.cartao !== undefined ? inlineEditForm.cartao : (originalDespesa.cartao || '');
+      const cartaoObj = cartoes.find(c => c.nome === cartaoNome || c.id === cartaoNome);
+      const temDiaFixo = Boolean(cartaoObj && (cartaoObj.diaVencimento || cartaoObj.valores?._diaVencimento));
+
       updatedDespesas = updatedDespesas.filter(d => d.id !== id);
 
       for (let i = 0; i < numParcelas; i++) {
-        const dataParcela = adicionarMeses(inlineEditForm.dataLancamento || originalDespesa.data, i);
-        const dataVencParcela = inlineEditForm.dataVencimento ? adicionarMeses(inlineEditForm.dataVencimento, i) : '';
+        const dataParcelaLanc = adicionarMeses(dataLanc, i);
+        const dataVencParcela = dataVenc ? adicionarMeses(dataVenc, i) : '';
+        const dataEfetiva = usarMesVencimento ? (dataVencParcela || dataParcelaLanc) : dataParcelaLanc;
+        if (i === 0) dataAlvoNavegacao = dataEfetiva;
+
         const novaDespesa = {
-          id: Date.now() + i,
+          id: String(Date.now() + i),
+          grupoParcelamentoId: grupoId,
+          parcelaNumero: i + 1,
+          alocacaoMes: usarMesVencimento ? 'vencimento' : 'lancamento',
           descricao: `${inlineEditForm.descricao} (Parcela ${i + 1}/${numParcelas})`,
           valor: valorPorParcela,
-          data: dataVencParcela || dataParcela,
-          dataLancamento: dataParcela,
+          data: dataEfetiva,
+          dataLancamento: dataVencParcela ? dataLanc : dataParcelaLanc,
           categoria: inlineEditForm.categoria,
           subcategoria: inlineEditForm.subcategoria,
           observacoes: inlineEditForm.observacoes,
@@ -619,60 +693,163 @@ const Despesas = () => {
           statusPagamento: originalDespesa.statusPagamento || 'pendente',
           dataVencimento: dataVencParcela,
           dataCompra: inlineEditForm.dataCompra || '',
-          somarNoOrcamento: inlineEditForm.somarNoOrcamento
+          somarNoOrcamento: inlineEditForm.somarNoOrcamento,
+          cartao: cartaoNome,
+          cartaoId: cartaoObj?.id || '',
+          mesFatura: (cartaoNome && temDiaFixo) ? dataEfetiva.slice(0, 7) : ''
         };
         updatedDespesas.push(novaDespesa);
       }
     } else {
-      // Edição simples sem alteração de parcelamento estrutural
+      const cartaoNome = inlineEditForm.cartao !== undefined ? inlineEditForm.cartao : (originalDespesa.cartao || '');
+      const cartaoObj = cartoes.find(c => c.nome === cartaoNome || c.id === cartaoNome);
+      const temDiaFixo = Boolean(cartaoObj && (cartaoObj.diaVencimento || cartaoObj.valores?._diaVencimento));
+      const statusPagamentoFinal = (cartaoNome && !temDiaFixo)
+        ? 'pago'
+        : (inlineEditForm.statusPagamento || originalDespesa.statusPagamento || 'pendente');
+
+      const novaBaseDescricao = String(inlineEditForm.descricao || '')
+        .replace(regexSufixoParcela, '$1')
+        .trim();
+
+      const irmasMap = new Map(infoParcela.irmas.map(ir => [ir.id, ir.parcelaNumero]));
+
       updatedDespesas = updatedDespesas.map(d => {
         if (d.id === id) {
-          const cartaoNome = inlineEditForm.cartao !== undefined ? inlineEditForm.cartao : (d.cartao || '');
-          const cartaoObj = cartoes.find(c => c.nome === cartaoNome || c.id === cartaoNome);
-          const temDiaFixo = Boolean(cartaoObj && (cartaoObj.diaVencimento || cartaoObj.valores?._diaVencimento));
-          let mesFatura = d.mesFatura || '';
-          const dataLanc = inlineEditForm.dataLancamento || d.dataLancamento || d.data;
+          const dataEfetiva = usarMesVencimento ? (dataVenc || dataLanc) : dataLanc;
+          dataAlvoNavegacao = dataEfetiva;
+          const mesFatura = (cartaoNome && temDiaFixo) ? dataEfetiva.slice(0, 7) : '';
+          const descricaoFinal = infoParcela.ehParcela
+            ? `${novaBaseDescricao} (Parcela ${infoParcela.parcelaNumero}/${infoParcela.totalParcelas})`
+            : inlineEditForm.descricao;
 
-          if (cartaoNome) {
-            if (temDiaFixo) {
-              if (inlineEditForm.dataVencimento) {
-                mesFatura = inlineEditForm.dataVencimento.slice(0, 7);
-              } else {
-                const dataRef = inlineEditForm.dataCompra || dataLanc;
-                mesFatura = adicionarMeses(dataRef, 1).slice(0, 7);
-              }
-            } else {
-              // Sem dia fixo: NÃO É FATURA, é débito direto!
-              mesFatura = '';
-            }
-          } else {
-            mesFatura = '';
-          }
-          const statusPagamentoFinal = (cartaoNome && !temDiaFixo)
-            ? 'pago'
-            : (inlineEditForm.statusPagamento || d.statusPagamento || 'pendente');
           return {
             ...d,
             ...inlineEditForm,
+            descricao: descricaoFinal,
+            alocacaoMes: usarMesVencimento ? 'vencimento' : 'lancamento',
             statusPagamento: statusPagamentoFinal,
             cartao: cartaoNome,
             cartaoId: cartaoObj?.id || '',
             mesFatura,
-            data: temDiaFixo ? (inlineEditForm.dataVencimento || dataLanc) : dataLanc,
+            data: dataEfetiva,
+            dataLancamento: dataLanc,
+            dataVencimento: dataVenc,
             valor: valorNumerico
           };
         }
+
+        // Se o usuário escolheu atualizar automaticamente também as outras parcelas
+        if (escopoParcelas === 'todas' && infoParcela.ehParcela && irmasMap.has(d.id)) {
+          const numIrma = irmasMap.get(d.id);
+          const deltaMeses = numIrma - infoParcela.parcelaNumero;
+          const irmaDataVenc = dataVenc ? adicionarMeses(dataVenc, deltaMeses) : '';
+          const irmaDataParcelaLanc = adicionarMeses(dataLanc, deltaMeses);
+          const irmaDataEfetiva = usarMesVencimento ? (irmaDataVenc || irmaDataParcelaLanc) : irmaDataParcelaLanc;
+          const irmaDataLancamento = irmaDataVenc ? dataLanc : irmaDataParcelaLanc;
+          const irmaMesFatura = (cartaoNome && temDiaFixo) ? irmaDataEfetiva.slice(0, 7) : '';
+
+          return {
+            ...d,
+            descricao: `${novaBaseDescricao} (Parcela ${numIrma}/${infoParcela.totalParcelas})`,
+            valor: valorNumerico,
+            categoria: inlineEditForm.categoria,
+            subcategoria: inlineEditForm.subcategoria,
+            observacoes: inlineEditForm.observacoes,
+            somarNoOrcamento: inlineEditForm.somarNoOrcamento,
+            cartao: cartaoNome,
+            cartaoId: cartaoObj?.id || '',
+            dataCompra: inlineEditForm.dataCompra || '',
+            dataVencimento: irmaDataVenc,
+            dataLancamento: irmaDataLancamento,
+            data: irmaDataEfetiva,
+            alocacaoMes: usarMesVencimento ? 'vencimento' : 'lancamento',
+            mesFatura: irmaMesFatura
+          };
+        }
+
         return d;
       });
     }
 
-    // Atualizar estado local imediatamente para feedback visual instantâneo
     setDespesas(updatedDespesas);
-
-    // Usar debounce para edição inline
     debouncedSave(updatedDespesas);
+
+    if (dataAlvoNavegacao) {
+      const { ano: anoAlvo, mes: mesAlvo } = extrairAnoMesDia(dataAlvoNavegacao);
+      if (mesAlvo) setFiltroMes(mesAlvo);
+      if (anoAlvo) setFiltroAno(anoAlvo);
+    }
+
+    setModalEdicaoParcela(null);
+    setModalEscolhaMes(null);
     setEditingItemId(null);
-    setInlineEditForm({ descricao: '', valor: '', categoria: '', subcategoria: '', observacoes: '', dataVencimento: '', dataCompra: '', dataLancamento: '', somarNoOrcamento: true, parcelado: false, numeroParcelas: 1, cartao: '', cartaoId: '' }); // Resetar campos
+    setInlineEditForm({
+      descricao: '',
+      valor: '',
+      categoria: '',
+      subcategoria: '',
+      observacoes: '',
+      dataVencimento: '',
+      dataCompra: '',
+      dataLancamento: '',
+      somarNoOrcamento: true,
+      parcelado: false,
+      numeroParcelas: 1,
+      cartao: '',
+      cartaoId: ''
+    });
+  };
+
+  const handleInlineSave = id => {
+    const valorNumerico = parseFloat(inlineEditForm.valor);
+    if (isNaN(valorNumerico) || valorNumerico <= 0) {
+      alert(t('Por favor, insira um valor válido maior que zero.'));
+      return;
+    }
+
+    const originalDespesa = despesas.find(d => d.id === id);
+    if (!originalDespesa) return;
+
+    const infoParcela = obterInfoParcelamento(originalDespesa, despesas);
+    const dataLanc = inlineEditForm.dataLancamento || originalDespesa.dataLancamento || originalDespesa.data;
+    const dataVenc = inlineEditForm.dataVencimento || '';
+    const mesesDiferentes = Boolean(dataLanc && dataVenc && dataLanc.slice(0, 7) !== dataVenc.slice(0, 7));
+
+    const eraAlocadoVencimento =
+      originalDespesa.alocacaoMes === 'vencimento' ||
+      Boolean(originalDespesa.dataVencimento && originalDespesa.data && originalDespesa.data.slice(0, 7) === originalDespesa.dataVencimento.slice(0, 7));
+    const mudouVencimento = dataVenc !== (originalDespesa.dataVencimento || '');
+    const modoMesPadrao = mesesDiferentes && (eraAlocadoVencimento || mudouVencimento) ? 'vencimento' : 'lancamento';
+
+    // 1. Se faz parte de um parcelamento existente com outras parcelas, pergunta se deseja alterar apenas esta ou também as outras
+    if (infoParcela.ehParcela) {
+      setModalEdicaoParcela({
+        id,
+        originalDespesa,
+        infoParcela,
+        mesesDiferentes,
+        modoMesEscolhido: modoMesPadrao,
+        dataLancamento: dataLanc,
+        dataVencimento: dataVenc
+      });
+      return;
+    }
+
+    // 2. Se for despesa individual com mês de vencimento diferente do mês de lançamento, pergunta em qual mês alocar
+    const mudouDatas = dataLanc !== (originalDespesa.dataLancamento || originalDespesa.data) || mudouVencimento;
+    const converteuParaParcelado = Boolean(inlineEditForm.parcelado && inlineEditForm.numeroParcelas > 1 && !originalDespesa.parcelado);
+    if (mesesDiferentes && (mudouDatas || converteuParaParcelado)) {
+      setModalEscolhaMes({
+        origem: 'inline',
+        id,
+        dataLancamento: dataLanc,
+        dataVencimento: dataVenc
+      });
+      return;
+    }
+
+    executarSalvamentoInline(id, 'unica', modoMesPadrao);
   };
 
   const handleInlineCancel = () => {
@@ -681,7 +858,7 @@ const Despesas = () => {
   };
 
   const excluirDespesa = id => {
-    if (window.confirm('Deseja realmente excluir esta despesa?')) {
+    if (window.confirm(t('Deseja realmente excluir esta despesa?'))) {
       const novasDespesas = despesas.filter(d => d.id !== id);
 
       // Atualizar estado local imediatamente para feedback visual instantâneo
@@ -754,6 +931,14 @@ const Despesas = () => {
     return { ano: '', mes: '', dia: '', ymd: '' };
   };
 
+  const obterRotuloMesAno = (dataStr) => {
+    const { ano, mes } = extrairAnoMesDia(dataStr);
+    if (!ano || !mes) return '';
+    const mesObj = mesesDoAno.find(m => m.valor === mes);
+    const nomeMes = mesObj ? t(mesObj.nome) : mes;
+    return `${nomeMes}/${ano}`;
+  };
+
   const extrairValorNumerico = (val) => {
     if (typeof val === 'number') return isNaN(val) ? 0 : val;
     if (!val) return 0;
@@ -768,9 +953,9 @@ const Despesas = () => {
   // Função para obter o tooltip da data de vencimento
   const getDueDateTooltip = (despesa) => {
     if (despesa.dataVencimento) {
-      return `Vencimento: ${formatarData(despesa.dataVencimento)}`;
+      return `${t('Vencimento')}: ${formatarData(despesa.dataVencimento)}`;
     }
-    return 'Sem data de vencimento';
+    return t('Sem data de vencimento');
   };
 
   const getCorCategoria = nomeCategoria => {
@@ -1834,7 +2019,7 @@ const Despesas = () => {
                         onClick={() => handleSort('data')}
                       >
                         <div className="flex items-center gap-1">
-                          Data
+                          {t('Data')}
                           {sortConfig.key === 'data' && (
                             sortConfig.direction === 'asc' ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />
                           )}
@@ -1846,7 +2031,7 @@ const Despesas = () => {
                         onClick={() => handleSort('descricao')}
                       >
                         <div className="flex items-center gap-1">
-                          Descrição
+                          {t('Descrição')}
                           {sortConfig.key === 'descricao' && (
                             sortConfig.direction === 'asc' ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />
                           )}
@@ -1858,7 +2043,7 @@ const Despesas = () => {
                         onClick={() => handleSort('categoria')}
                       >
                         <div className="flex items-center gap-1">
-                          Categoria
+                          {t('Categoria')}
                           {sortConfig.key === 'categoria' && (
                             sortConfig.direction === 'asc' ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />
                           )}
@@ -1870,7 +2055,7 @@ const Despesas = () => {
                         onClick={() => handleSort('subcategoria')}
                       >
                         <div className="flex items-center gap-1">
-                          Subcategoria
+                          {t('Subcategoria')}
                           {sortConfig.key === 'subcategoria' && (
                             sortConfig.direction === 'asc' ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />
                           )}
@@ -1882,7 +2067,7 @@ const Despesas = () => {
                         onClick={() => handleSort('valor')}
                       >
                         <div className="flex items-center justify-end gap-1">
-                          Valor
+                          {t('Valor')}
                           {sortConfig.key === 'valor' && (
                             sortConfig.direction === 'asc' ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />
                           )}
@@ -1895,7 +2080,7 @@ const Despesas = () => {
                         onClick={() => handleSort('statusPagamento')}
                       >
                         <div className="flex items-center justify-center gap-1">
-                          Status
+                          {t('Status')}
                           {sortConfig.key === 'statusPagamento' && (
                             sortConfig.direction === 'asc' ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />
                           )}
@@ -1903,12 +2088,21 @@ const Despesas = () => {
                         </div>
                       </th>
                       <th className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        Ações
+                        <div className="flex items-center justify-center gap-1">
+                          {t('Ações')}
+                        </div>
                       </th>
                     </tr>
                   </thead>
                   <tbody className="bg-transparent divide-y divide-custom-color">
-                    {sortedDespesas.map(despesa => (
+                    {sortedDespesas.map(despesa => {
+                      const matchDescParcela = String(despesa.descricao || '').match(regexSufixoParcela);
+                      const descUsuarioPura = matchDescParcela ? matchDescParcela[1] : despesa.descricao;
+                      const sufixoParcelaStr = matchDescParcela
+                        ? ` (${t('Parcela')} ${matchDescParcela[2]}/${matchDescParcela[3]})`
+                        : '';
+
+                      return (
                       <tr key={despesa.id} className="hover:bg-custom-primary/10 dark:hover:bg-slate-800/30 transition-colors text-custom-main border-custom-color">
                         <td className="px-6 py-4 whitespace-nowrap">
                           <input
@@ -1919,7 +2113,7 @@ const Despesas = () => {
                           />
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-custom-main">
-                          {formatarData(despesa.data)}
+                          {formatarData(despesa.dataLancamento || despesa.data)}
                         </td>
                         <td className="px-6 py-4 text-sm text-custom-main" title={getDueDateTooltip(despesa)}> {/* Tooltip de vencimento */}
                           {editingItemId === despesa.id ? (
@@ -1938,11 +2132,11 @@ const Despesas = () => {
                                 onChange={handleInlineChange}
                                 rows="2"
                                 className="w-full px-2 py-1 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 focus:outline-none text-xs"
-                                placeholder="Observações..."
+                                placeholder={t('Observações...')}
                               />
                               {/* Campo de Data de Lançamento na Edição Inline */}
                               <div className="flex flex-col gap-1">
-                                <label className="text-[10px] text-gray-500 font-medium">Data despesa (sistema):</label>
+                                <label className="text-[10px] text-gray-500 font-medium">{t('Data despesa (sistema)')}:</label>
                                 <input
                                   type="date"
                                   name="dataLancamento"
@@ -1952,16 +2146,19 @@ const Despesas = () => {
                                 />
                               </div>
                               {/* Campo de Data de Vencimento na Edição Inline */}
-                              <input
-                                type="date"
-                                name="dataVencimento"
-                                value={inlineEditForm.dataVencimento}
-                                onChange={handleInlineChange}
-                                className="w-full px-2 py-1 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 focus:outline-none text-xs"
-                              />
+                              <div className="flex flex-col gap-1">
+                                <label className="text-[10px] text-gray-500 font-medium">{t('Data de Vencimento')}:</label>
+                                <input
+                                  type="date"
+                                  name="dataVencimento"
+                                  value={inlineEditForm.dataVencimento}
+                                  onChange={handleInlineChange}
+                                  className="w-full px-2 py-1 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 focus:outline-none text-xs"
+                                />
+                              </div>
                               {/* Campo de Data compra retroativo na Edição Inline */}
                               <div className="flex flex-col gap-1">
-                                <label className="text-[10px] text-gray-500 font-medium">Data compra retroativo:</label>
+                                <label className="text-[10px] text-gray-500 font-medium">{t('Data compra retroativo')}:</label>
                                 <input
                                   type="date"
                                   name="dataCompra"
@@ -1980,7 +2177,7 @@ const Despesas = () => {
                                     onChange={(e) => setInlineEditForm(prev => ({ ...prev, somarNoOrcamento: e.target.checked }))}
                                     className="form-checkbox h-3 w-3 text-red-600 rounded focus:ring-red-500 mr-1"
                                   />
-                                  <span className="text-gray-700 font-bold">Somar ao Orçamento</span>
+                                  <span className="text-gray-700 font-bold">{t('Somar ao Orçamento')}</span>
                                 </label>
                                 
                                 {/* Permite parcelar na própria edição */}
@@ -1992,12 +2189,12 @@ const Despesas = () => {
                                     onChange={handleInlineChange}
                                     className="form-checkbox h-3 w-3 text-blue-600 rounded focus:ring-blue-500 mr-1"
                                   />
-                                  <span className="text-gray-700 font-bold">Parcelar despesa</span>
+                                  <span className="text-gray-700 font-bold">{t('Parcelar despesa')}</span>
                                 </label>
 
                                 {inlineEditForm.parcelado && (
                                   <div className="flex items-center gap-1.5 mt-1">
-                                    <label htmlFor="inlineNumeroParcelas" className="text-[10px] text-gray-500 font-medium">Nº Parcelas:</label>
+                                    <label htmlFor="inlineNumeroParcelas" className="text-[10px] text-gray-500 font-medium">{t('Nº Parcelas:')}</label>
                                     <input
                                       type="number"
                                       id="inlineNumeroParcelas"
@@ -2012,7 +2209,7 @@ const Despesas = () => {
 
                                 {/* Cartão de Crédito na Edição Inline */}
                                 <div className="mt-1 pt-1 border-t border-gray-100">
-                                  <label className="text-[10px] text-gray-500 font-medium block">Cartão:</label>
+                                  <label className="text-[10px] text-gray-500 font-medium block">{t('Cartão')}:</label>
                                   <select
                                     name="cartao"
                                     value={inlineEditForm.cartao || ''}
@@ -2027,7 +2224,7 @@ const Despesas = () => {
                                     }}
                                     className="w-full px-1.5 py-0.5 border border-gray-300 rounded text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none"
                                   >
-                                    <option value="">Sem cartão vinculado</option>
+                                    <option value="">{t('Sem cartão vinculado')}</option>
                                     {cartoes.map(c => (
                                       <option key={c.id || c.nome} value={c.nome}>
                                         {c.nome} {c.banco ? `(${c.banco})` : ''}
@@ -2039,9 +2236,15 @@ const Despesas = () => {
                             </div>
                           ) : (
                             <>
-                              <p className="font-medium">{despesa.descricao}</p>
+                              <p className="font-medium">
+                                <span data-no-translate="true">{descUsuarioPura}</span>
+                                {sufixoParcelaStr && <span>{sufixoParcelaStr}</span>}
+                              </p>
                               {despesa.observacoes && (
-                                <p className="text-xs text-gray-500 italic mt-1">Obs: {despesa.observacoes}</p>
+                                <p className="text-xs text-gray-500 italic mt-1">
+                                  <span>{t('Obs')}: </span>
+                                  <span data-no-translate="true">{despesa.observacoes}</span>
+                                </p>
                               )}
                               {despesa.cartao && (() => {
                                 const cartaoObj = cartoes.find(c => c.nome === despesa.cartao || c.id === despesa.cartaoId);
@@ -2050,28 +2253,28 @@ const Despesas = () => {
                                   <div className="mt-1 flex items-center gap-1.5 flex-wrap">
                                     <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-blue-50 text-blue-700 text-[11px] font-semibold rounded-full border border-blue-200">
                                       <CreditCard size={11} className="text-blue-500" />
-                                      {despesa.cartao}
+                                      <span data-no-translate="true">{despesa.cartao}</span>
                                     </span>
                                     {temDiaFixo && despesa.mesFatura && (
                                       <span className="text-[10px] text-blue-600 bg-blue-50/60 px-1.5 py-0.5 rounded border border-blue-100">
-                                        Fatura: {despesa.mesFatura}
+                                        {t('Fatura')}: {despesa.mesFatura}
                                       </span>
                                     )}
                                   </div>
                                 );
                               })()}
                               {despesa.dataVencimento && (
-                                <p className="text-xs text-red-500 mt-1">Vencimento: {formatarData(despesa.dataVencimento)}</p>
+                                <p className="text-xs text-red-500 mt-1">{t('Vencimento')}: {formatarData(despesa.dataVencimento)}</p>
                               )}
                               {despesa.dataVencimento && despesa.dataLancamento && despesa.dataLancamento !== despesa.dataVencimento && (
-                                <p className="text-xs text-gray-500 mt-1">Lançamento: {formatarData(despesa.dataLancamento)}</p>
+                                <p className="text-xs text-gray-500 mt-1">{t('Lançamento')}: {formatarData(despesa.dataLancamento)}</p>
                               )}
                               {despesa.dataCompra && (
-                                <p className="text-xs text-orange-600 mt-1">Compra: {formatarData(despesa.dataCompra)}</p>
+                                <p className="text-xs text-orange-600 mt-1">{t('Compra')}: {formatarData(despesa.dataCompra)}</p>
                               )}
                               {despesa.somarNoOrcamento === false && (
                                 <span className="inline-block mt-1 px-2 py-0.5 bg-gray-100 text-gray-600 text-[10px] font-bold rounded uppercase border border-gray-200">
-                                  Apenas DRE
+                                  {t('Apenas DRE')}
                                 </span>
                               )}
                             </>
@@ -2087,7 +2290,7 @@ const Despesas = () => {
                             >
                               {categorias.map(cat => (
                                 <option key={cat.nome} value={cat.nome}>
-                                  {cat.nome}
+                                  {t(cat.nome)}
                                 </option>
                               ))}
                             </select>
@@ -2096,7 +2299,7 @@ const Despesas = () => {
                               className="px-2 py-1 rounded-full text-xs font-semibold text-white"
                               style={{ backgroundColor: getCorCategoria(despesa.categoria) }}
                             >
-                              {despesa.categoria}
+                              {t(despesa.categoria)}
                             </span>
                           )}
                         </td>
@@ -2110,13 +2313,13 @@ const Despesas = () => {
                             >
                               {getAvailableSubcategories(inlineEditForm.categoria).map(sub => (
                                 <option key={sub} value={sub}>
-                                  {sub}
+                                  {t(sub)}
                                 </option>
                               ))}
                             </select>
                           ) : (
                             <span className="px-2 py-1 bg-gray-100 rounded-full text-xs font-semibold text-gray-700">
-                              {despesa.subcategoria}
+                              {t(despesa.subcategoria)}
                             </span>
                           )}
                         </td>
@@ -2148,14 +2351,14 @@ const Despesas = () => {
                                 ? 'bg-green-100 text-green-800 hover:bg-green-200'
                                 : 'bg-yellow-100 text-yellow-800 hover:bg-yellow-200'
                               }`}
-                            title={despesa.statusPagamento === 'pago' ? 'Marcar como Pendente' : 'Marcar como Pago'}
+                            title={despesa.statusPagamento === 'pago' ? t('Marcar como Pendente') : t('Marcar como Pago')}
                           >
                             {despesa.statusPagamento === 'pago' ? (
                               <CheckCircle className="w-4 h-4 mr-1" />
                             ) : (
                               <AlertCircle className="w-4 h-4 mr-1" />
                             )}
-                            {despesa.statusPagamento === 'pago' ? 'Pago' : 'Pendente'}
+                            {despesa.statusPagamento === 'pago' ? t('Pago') : t('Pendente')}
                           </button>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap text-center text-sm font-medium">
@@ -2164,14 +2367,14 @@ const Despesas = () => {
                               <button
                                 onClick={() => handleInlineSave(despesa.id)}
                                 className="text-green-600 hover:text-green-900"
-                                title="Salvar"
+                                title={t('Salvar')}
                               >
                                 <Check className="w-5 h-5" />
                               </button>
                               <button
                                 onClick={handleInlineCancel}
                                 className="text-gray-600 hover:text-gray-900"
-                                title="Cancelar"
+                                title={t('Cancelar')}
                               >
                                 <XCircle className="w-5 h-5" />
                               </button>
@@ -2181,14 +2384,14 @@ const Despesas = () => {
                               <button
                                 onClick={() => iniciarEdicaoInline(despesa)}
                                 className="text-blue-600 hover:text-blue-900"
-                                title="Editar"
+                                title={t('Editar')}
                               >
                                 <Edit2 className="w-5 h-5" />
                               </button>
                               <button
                                 onClick={() => excluirDespesa(despesa.id)}
                                 className="text-red-600 hover:text-red-900"
-                                title="Excluir"
+                                title={t('Excluir')}
                               >
                                 <Trash2 className="w-5 h-5" />
                               </button>
@@ -2196,7 +2399,8 @@ const Despesas = () => {
                           )}
                         </td>
                       </tr>
-                    ))}
+                    );
+                    })}
                   </tbody>
                 </table>
               </div>
@@ -2205,6 +2409,199 @@ const Despesas = () => {
         )}
       </div>
 
+      {/* Modal 1: Escolha do Mês de Inserção (quando Mês de Vencimento !== Mês de Lançamento) */}
+      {modalEscolhaMes && (
+        <div className="fixed inset-0 bg-black/65 z-50 flex items-center justify-center p-4 animate-in fade-in duration-150">
+          <div className="bg-white dark:bg-slate-900 text-gray-900 dark:text-white rounded-2xl shadow-2xl max-w-lg w-full border border-gray-200 dark:border-slate-800 p-6 space-y-5">
+            <div className="flex items-start gap-3">
+              <div className="p-3 rounded-xl bg-amber-500/15 text-amber-500 border border-amber-500/30 flex-shrink-0">
+                <Calendar className="w-6 h-6" />
+              </div>
+              <div>
+                <h3 className="text-lg font-extrabold text-gray-900 dark:text-white">
+                  {t('Em qual mês este título deve ser inserido?')}
+                </h3>
+                <p className="text-xs text-gray-600 dark:text-slate-300 mt-1 leading-relaxed">
+                  {t('A data de vencimento está em um mês diferente da data de lançamento. Escolha em qual mês deseja alocar este título (a data de lançamento original será preservada no histórico, como em uma compra no cartão):')}
+                </p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 gap-3">
+              {/* Opção 1: Mês de Vencimento / Fatura */}
+              <button
+                type="button"
+                onClick={() => {
+                  if (modalEscolhaMes.origem === 'inline') {
+                    executarSalvamentoInline(modalEscolhaMes.id, 'unica', 'vencimento');
+                  } else {
+                    processarCriacaoDespesa('vencimento');
+                  }
+                }}
+                className="w-full p-4 rounded-xl border-2 border-red-500/60 bg-red-500/10 hover:bg-red-500/20 text-left transition flex items-center justify-between gap-3 cursor-pointer group"
+              >
+                <div>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="font-extrabold text-sm text-red-600 dark:text-red-400">
+                      {t('Inserir no Mês de Vencimento')} — {obterRotuloMesAno(modalEscolhaMes.dataVencimento)}
+                    </span>
+                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-red-500 text-white font-bold">
+                      {t('Recomendado (Padrão Cartão/Fatura)')}
+                    </span>
+                  </div>
+                  <p className="text-xs text-gray-600 dark:text-slate-300 mt-1">
+                    {t('Vencimento')}: <strong>{formatarData(modalEscolhaMes.dataVencimento)}</strong> • {t('Lançamento')}: <strong>{formatarData(modalEscolhaMes.dataLancamento)}</strong>
+                  </p>
+                  <p className="text-[11px] text-gray-500 dark:text-slate-400 mt-0.5">
+                    {t('Mantém a data de lançamento e leva você direto para a fatura do mês escolhido.')}
+                  </p>
+                </div>
+                <CheckCircle className="w-5 h-5 text-red-500 flex-shrink-0 group-hover:scale-110 transition-transform" />
+              </button>
+
+              {/* Opção 2: Mês de Lançamento */}
+              <button
+                type="button"
+                onClick={() => {
+                  if (modalEscolhaMes.origem === 'inline') {
+                    executarSalvamentoInline(modalEscolhaMes.id, 'unica', 'lancamento');
+                  } else {
+                    processarCriacaoDespesa('lancamento');
+                  }
+                }}
+                className="w-full p-4 rounded-xl border border-gray-300 dark:border-slate-700 hover:border-amber-500 bg-gray-50 dark:bg-slate-800/70 hover:bg-amber-500/10 text-left transition flex items-center justify-between gap-3 cursor-pointer group"
+              >
+                <div>
+                  <span className="font-bold text-sm text-gray-900 dark:text-white block">
+                    {t('Inserir no Mês de Lançamento')} — {obterRotuloMesAno(modalEscolhaMes.dataLancamento)}
+                  </span>
+                  <p className="text-xs text-gray-600 dark:text-slate-300 mt-1">
+                    {t('Lançamento')}: <strong>{formatarData(modalEscolhaMes.dataLancamento)}</strong> • {t('Vencimento')}: <strong>{formatarData(modalEscolhaMes.dataVencimento)}</strong>
+                  </p>
+                </div>
+                <Calendar className="w-5 h-5 text-amber-500 flex-shrink-0 group-hover:scale-110 transition-transform" />
+              </button>
+            </div>
+
+            <div className="flex justify-end pt-1">
+              <button
+                type="button"
+                onClick={() => setModalEscolhaMes(null)}
+                className="px-4 py-2 rounded-lg border border-gray-300 dark:border-slate-700 text-gray-700 dark:text-slate-300 hover:bg-gray-100 dark:hover:bg-slate-800 text-xs font-semibold transition cursor-pointer"
+              >
+                {t('Cancelar')}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal 2: Edição de Despesa Parcelada (Alterar somente esta parcela vs. Alterar também as outras parcelas) */}
+      {modalEdicaoParcela && (
+        <div className="fixed inset-0 bg-black/65 z-50 flex items-center justify-center p-4 animate-in fade-in duration-150">
+          <div className="bg-white dark:bg-slate-900 text-gray-900 dark:text-white rounded-2xl shadow-2xl max-w-lg w-full border border-gray-200 dark:border-slate-800 p-6 space-y-5">
+            <div className="flex items-start gap-3">
+              <div className="p-3 rounded-xl bg-blue-500/15 text-blue-500 border border-blue-500/30 flex-shrink-0">
+                <Layers className="w-6 h-6" />
+              </div>
+              <div>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <h3 className="text-lg font-extrabold text-gray-900 dark:text-white">
+                    {t('Edição de Despesa Parcelada')}
+                  </h3>
+                  <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-blue-500/20 text-blue-600 dark:text-blue-400 border border-blue-500/30">
+                    {t('Parcela')} {modalEdicaoParcela.infoParcela.parcelaNumero}/{modalEdicaoParcela.infoParcela.totalParcelas}
+                  </span>
+                </div>
+                <p className="text-xs text-gray-600 dark:text-slate-300 mt-1.5 leading-relaxed">
+                  {t('Deseja aplicar as alterações apenas nesta parcela ou atualizar automaticamente também as outras parcelas deste lançamento?')}
+                </p>
+              </div>
+            </div>
+
+            {/* Se a data de vencimento estiver em mês diferente da data de lançamento, permite escolher o mês de alocação */}
+            {modalEdicaoParcela.mesesDiferentes && (
+              <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 space-y-2">
+                <p className="text-xs font-bold text-amber-700 dark:text-amber-300">
+                  {t('Mês de alocação desta parcela:')}
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setModalEdicaoParcela(prev => ({ ...prev, modoMesEscolhido: 'vencimento' }))}
+                    className={`p-2.5 rounded-lg border text-left text-xs transition cursor-pointer ${
+                      modalEdicaoParcela.modoMesEscolhido === 'vencimento'
+                        ? 'border-red-500 bg-red-500/15 text-red-700 dark:text-red-300 font-bold'
+                        : 'border-gray-300 dark:border-slate-700 opacity-75 hover:opacity-100'
+                    }`}
+                  >
+                    <div>{t('Mês de Vencimento / Fatura')}</div>
+                    <div className="text-[11px] font-extrabold mt-0.5">{obterRotuloMesAno(modalEdicaoParcela.dataVencimento)}</div>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setModalEdicaoParcela(prev => ({ ...prev, modoMesEscolhido: 'lancamento' }))}
+                    className={`p-2.5 rounded-lg border text-left text-xs transition cursor-pointer ${
+                      modalEdicaoParcela.modoMesEscolhido === 'lancamento'
+                        ? 'border-amber-500 bg-amber-500/15 text-amber-700 dark:text-amber-300 font-bold'
+                        : 'border-gray-300 dark:border-slate-700 opacity-75 hover:opacity-100'
+                    }`}
+                  >
+                    <div>{t('Mês de Lançamento')}</div>
+                    <div className="text-[11px] font-extrabold mt-0.5">{obterRotuloMesAno(modalEdicaoParcela.dataLancamento)}</div>
+                  </button>
+                </div>
+              </div>
+            )}
+
+            <div className="grid grid-cols-1 gap-3">
+              {/* Opção A: Alterar também as outras parcelas */}
+              <button
+                type="button"
+                onClick={() => executarSalvamentoInline(modalEdicaoParcela.id, 'todas', modalEdicaoParcela.modoMesEscolhido)}
+                className="w-full p-4 rounded-xl border-2 border-blue-500/60 bg-blue-500/10 hover:bg-blue-500/20 text-left transition flex items-center justify-between gap-3 cursor-pointer group"
+              >
+                <div>
+                  <span className="font-extrabold text-sm text-blue-600 dark:text-blue-400 block">
+                    {t('Sim, alterar também as outras parcelas')} ({modalEdicaoParcela.infoParcela.totalParcelas}x)
+                  </span>
+                  <p className="text-xs text-gray-600 dark:text-slate-300 mt-1">
+                    {t('Ajusta automaticamente as datas e informações das demais parcelas nos meses correspondentes.')}
+                  </p>
+                </div>
+                <Layers className="w-5 h-5 text-blue-500 flex-shrink-0 group-hover:scale-110 transition-transform" />
+              </button>
+
+              {/* Opção B: Alterar somente esta parcela */}
+              <button
+                type="button"
+                onClick={() => executarSalvamentoInline(modalEdicaoParcela.id, 'unica', modalEdicaoParcela.modoMesEscolhido)}
+                className="w-full p-4 rounded-xl border border-gray-300 dark:border-slate-700 hover:border-emerald-500 bg-gray-50 dark:bg-slate-800/70 hover:bg-emerald-500/10 text-left transition flex items-center justify-between gap-3 cursor-pointer group"
+              >
+                <div>
+                  <span className="font-bold text-sm text-gray-900 dark:text-white block">
+                    {t('Alterar somente esta parcela')} ({modalEdicaoParcela.infoParcela.parcelaNumero}/{modalEdicaoParcela.infoParcela.totalParcelas})
+                  </span>
+                  <p className="text-xs text-gray-600 dark:text-slate-300 mt-1">
+                    {t('A alteração terá efeito apenas na parcela atual, mantendo as demais inalteradas.')}
+                  </p>
+                </div>
+                <Check className="w-5 h-5 text-emerald-500 flex-shrink-0 group-hover:scale-110 transition-transform" />
+              </button>
+            </div>
+
+            <div className="flex justify-end pt-1">
+              <button
+                type="button"
+                onClick={() => setModalEdicaoParcela(null)}
+                className="px-4 py-2 rounded-lg border border-gray-300 dark:border-slate-700 text-gray-700 dark:text-slate-300 hover:bg-gray-100 dark:hover:bg-slate-800 text-xs font-semibold transition cursor-pointer"
+              >
+                {t('Cancelar')}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       < SaveIndicator
         isSaving={isSaving}

@@ -194,11 +194,11 @@ const FinScreenReplica = ({
               </div>
             </div>
 
-            {/* Linha 2 - Col 2: Cartão (opcional) */}
+            {/* Linha 2 - Col 2: Cartão / Forma de Pagamento (opcional) */}
             <div>
               <label className="block text-[11px] font-medium text-gray-700 mb-1 flex items-center gap-1">
                 <CreditCard className="w-3.5 h-3.5 text-amber-500" />
-                <span>Cartão (opcional)</span>
+                <span>Cartão / Forma de Pagamento</span>
               </label>
               <div
                 className={`w-full py-1.5 px-2.5 rounded-lg border text-gray-800 min-h-[30px] flex items-center justify-between ${fieldRingClass(
@@ -208,6 +208,11 @@ const FinScreenReplica = ({
                 <span>{cartaoVal}</span>
                 <ChevronDown className="w-3.5 h-3.5 text-gray-600" />
               </div>
+              {sceneIndex >= 2 && (
+                <div className="mt-1.5 p-2 rounded-lg bg-red-50 border border-red-300 text-[9px] text-red-900 font-bold leading-snug">
+                  ⚠️ Atenção: Cartão de Crédito é uma DÍVIDA FUTURA! Esse valor será cobrado do seu próximo salário na fatura.
+                </div>
+              )}
             </div>
 
             {/* Linha 3 - Col 1: Data compra retroativo (opcional) */}
@@ -560,13 +565,13 @@ const FinScreenReplica = ({
         : sceneIndex > 0
         ? 'Salário Mensal Empresa'
         : '';
-    const qtdTitulos = sceneIndex >= 1 ? '1' : '1';
     const valorVal =
-      sceneIndex === 2
-        ? getTypedOrFinal(2, '8000.00', '')
-        : sceneIndex > 2
+      sceneIndex === 1
+        ? getTypedOrFinal(1, '8000.00', '')
+        : sceneIndex > 1
         ? '8000.00'
         : '';
+    const qtdTitulos = sceneIndex >= 2 ? '1' : '1';
     const dataVal = '05/10/2026';
     const catVal = sceneIndex >= 3 ? 'Receita Principal' : 'Selecione uma categoria';
     const subcatVal = sceneIndex >= 3 ? 'Salário Principal' : 'Selecione uma subcategoria (opcional)';
@@ -603,7 +608,7 @@ const FinScreenReplica = ({
             <span>Nova Receita</span>
           </h3>
 
-          {/* Grade de 2 Colunas Exata de Receitas.jsx */}
+          {/* Grade de 2 Colunas Exata de Receitas.jsx (Valor ao lado de Descrição) */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             {/* Linha 1 - Col 1: Descrição * */}
             <div>
@@ -623,25 +628,7 @@ const FinScreenReplica = ({
               </div>
             </div>
 
-            {/* Linha 1 - Col 2: Quantidade de Títulos * */}
-            <div>
-              <label className="block font-medium text-gray-700 mb-1">
-                <Calendar className="inline w-3.5 h-3.5 mr-1" /> Quantidade de Títulos *
-              </label>
-              <div
-                className={`w-full py-1.5 px-2.5 rounded-lg border min-h-[30px] flex items-center justify-between ${fieldRingClass(
-                  'rec_qtd'
-                )}`}
-              >
-                <span className="font-semibold text-gray-900">{qtdTitulos}</span>
-                <span className="text-[9px] text-gray-400">Ex: 6 (para 6 meses)</span>
-              </div>
-              <p className="text-[9px] text-gray-500 mt-0.5">
-                Serão criados {qtdTitulos} título(s) com datas mensais consecutivas
-              </p>
-            </div>
-
-            {/* Linha 2 - Col 1: Valor * */}
+            {/* Linha 1 - Col 2: Valor * */}
             <div>
               <label className="block font-medium text-gray-700 mb-1">
                 <DollarSign className="inline w-3.5 h-3.5 mr-1" /> Valor *
@@ -657,6 +644,24 @@ const FinScreenReplica = ({
                   <span className="text-gray-400">0.00</span>
                 )}
               </div>
+            </div>
+
+            {/* Linha 2 - Col 1: Quantidade de Títulos * */}
+            <div>
+              <label className="block font-medium text-gray-700 mb-1">
+                <Calendar className="inline w-3.5 h-3.5 mr-1" /> Quantidade de Títulos *
+              </label>
+              <div
+                className={`w-full py-1.5 px-2.5 rounded-lg border min-h-[30px] flex items-center justify-between ${fieldRingClass(
+                  'rec_qtd'
+                )}`}
+              >
+                <span className="font-semibold text-gray-900">{qtdTitulos}</span>
+                <span className="text-[9px] text-gray-400">Ex: 6 (para 6 meses)</span>
+              </div>
+              <p className="text-[9px] text-gray-500 mt-0.5">
+                Serão criados {qtdTitulos} título(s) com datas mensais consecutivas
+              </p>
             </div>
 
             {/* Linha 2 - Col 2: Data * */}
@@ -1040,9 +1045,14 @@ const FinScreenReplica = ({
         >
           <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
             <div>
-              <h3 className="font-bold text-gray-800 text-xs">Metas por Categoria</h3>
+              <h3 className="font-bold text-gray-800 text-xs flex items-center gap-2">
+                <span>Metas por Categoria e Subcategoria</span>
+                <span className="px-2 py-0.5 rounded-full bg-amber-400 text-black font-extrabold text-[9px]">
+                  Modo: R$ ⇄ %
+                </span>
+              </h3>
               <p className="text-[10px] text-gray-500">
-                Escolha definir cada meta em valor monetário (R$) ou percentual (%) da renda
+                Alterne todas as categorias e subcategorias entre R$ e % com 1 clique
               </p>
             </div>
             <div className="flex items-center gap-3 bg-gray-50 px-3 py-1 rounded-lg border border-gray-200 text-[10px]">
@@ -1126,9 +1136,18 @@ const FinScreenReplica = ({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="text-base font-bold text-gray-900">Dashboard</h2>
-          <p className="text-[11px] text-gray-500">Visão geral das suas finanças</p>
+          <p className="text-[11px] text-gray-500">Visão geral das suas finanças e fluxo de caixa</p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="px-2.5 py-1 rounded-full bg-amber-100 border border-amber-300 text-amber-900 font-bold text-[10px]">
+            ✨ Guia Inicial
+          </span>
+          <span className="px-2.5 py-1 rounded-full bg-amber-400 text-black font-extrabold text-[10px]">
+            🃏 Jogo de Cards
+          </span>
+          <span className="px-2.5 py-1 rounded-full bg-amber-50 border border-amber-300 text-amber-800 font-bold text-[10px]">
+            🎬 Vídeo-Aula
+          </span>
           <span
             className={`px-3 py-1 rounded-full bg-emerald-600 text-white font-semibold text-[10px] flex items-center gap-1 ${
               isFieldHighlighted('btn_importar') ? 'ring-4 ring-amber-400 scale-105' : ''
@@ -1147,25 +1166,29 @@ const FinScreenReplica = ({
       </div>
 
       <div
-        className={`grid grid-cols-2 sm:grid-cols-4 gap-2.5 ${
+        className={`grid grid-cols-2 sm:grid-cols-5 gap-2 ${
           isFieldHighlighted('cards_resumo') ? 'ring-3 ring-amber-400 rounded-xl p-1' : ''
         }`}
       >
-        <div className="bg-white p-3 rounded-xl border border-gray-200 shadow-xs">
-          <span className="text-[10px] text-gray-500 block">Receitas</span>
-          <span className="text-sm font-bold text-green-600">R$ 8.000,00</span>
+        <div className="bg-white p-2.5 rounded-xl border border-gray-200 shadow-xs">
+          <span className="text-[9px] text-gray-500 font-bold block">1. Sobrou Mês Ant.</span>
+          <span className="text-xs font-extrabold text-amber-600">R$ 1.200,00</span>
         </div>
-        <div className="bg-white p-3 rounded-xl border border-gray-200 shadow-xs">
-          <span className="text-[10px] text-gray-500 block">Despesas</span>
-          <span className="text-sm font-bold text-red-600">R$ 4.350,00</span>
+        <div className="bg-white p-2.5 rounded-xl border border-gray-200 shadow-xs">
+          <span className="text-[9px] text-gray-500 font-bold block">2. Entrou Este Mês</span>
+          <span className="text-xs font-extrabold text-green-600">R$ 8.000,00</span>
         </div>
-        <div className="bg-white p-3 rounded-xl border border-gray-200 shadow-xs">
-          <span className="text-[10px] text-gray-500 block">Saldo Final</span>
-          <span className="text-sm font-bold text-green-600">R$ 3.650,00</span>
+        <div className="bg-white p-2.5 rounded-xl border border-gray-200 shadow-xs">
+          <span className="text-[9px] text-gray-500 font-bold block">3. Saiu Este Mês</span>
+          <span className="text-xs font-extrabold text-red-600">R$ 4.350,00</span>
         </div>
-        <div className="bg-white p-3 rounded-xl border border-gray-200 shadow-xs">
-          <span className="text-[10px] text-gray-500 block">Percentual Sobra</span>
-          <span className="text-sm font-bold text-blue-600">45.6%</span>
+        <div className="bg-white p-2.5 rounded-xl border border-gray-200 shadow-xs">
+          <span className="text-[9px] text-gray-500 font-bold block">4. Disponível Hoje</span>
+          <span className="text-xs font-extrabold text-emerald-700">R$ 4.850,00</span>
+        </div>
+        <div className="bg-white p-2.5 rounded-xl border border-gray-200 shadow-xs col-span-2 sm:col-span-1">
+          <span className="text-[9px] text-gray-500 font-bold block">5. Performance Mês</span>
+          <span className="text-xs font-extrabold text-blue-600">+45.6% sobra</span>
         </div>
       </div>
 
@@ -1206,55 +1229,84 @@ const FinScreenReplica = ({
   );
 
   const renderCartoesExactCopy = () => (
-    <div className="space-y-3 text-gray-800 text-[11px]">
+    <div className="space-y-2.5 text-gray-800 text-[11px]">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="text-base font-bold text-gray-900">Controle de Cartões</h2>
-          <p className="text-[11px] text-gray-500">
-            Gerencie as faturas mensais de janeiro a dezembro de cada cartão
+          <h2 className="text-base font-bold text-gray-900">Formas de Pagamento</h2>
+          <p className="text-[10px] text-gray-500">
+            Separação clara entre 1. Cartões de Crédito (Dívida Futura) e 2. À Vista, PIX, Débito e Dinheiro
           </p>
         </div>
-        <div className="flex items-center gap-2">
-          <span className="px-3 py-1 rounded-full bg-white border border-gray-300 font-semibold text-[10px]">
-            📅 2026
-          </span>
-          <span className="px-3 py-1 rounded-full bg-green-600 text-white font-semibold text-[10px] flex items-center gap-1">
+        <div className="flex items-center gap-1.5">
+          <span className="px-2.5 py-1 rounded-full bg-green-600 text-white font-semibold text-[10px] flex items-center gap-1">
             <Plus className="w-3 h-3" /> Novo Cartão
           </span>
-          <span className="px-3 py-1 rounded-lg bg-blue-600 text-white font-semibold text-[10px] flex items-center gap-1">
-            <Save className="w-3 h-3" /> Salvar Alterações
+          <span className="px-2.5 py-1 rounded-full bg-emerald-600 text-white font-semibold text-[10px] flex items-center gap-1">
+            <Plus className="w-3 h-3" /> Nova Forma à Vista
+          </span>
+          <span className="px-2.5 py-1 rounded-lg bg-blue-600 text-white font-semibold text-[10px] flex items-center gap-1">
+            <Save className="w-3 h-3" /> Salvar
           </span>
         </div>
       </div>
 
-      <div className="bg-white rounded-2xl border border-gray-200 overflow-x-auto p-3">
+      {/* Bloco 1: Cartões de Crédito (Faturas Futuras) */}
+      <div className="bg-white rounded-2xl border border-blue-200 p-2.5 space-y-1.5">
+        <div className="flex items-center justify-between">
+          <span className="font-extrabold text-gray-900 text-xs">
+            💳 1. Cartões de Crédito (Faturas Futuras)
+          </span>
+          <span className="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 font-bold text-[9px]">
+            Gera Fatura Futura (D+30 • Dívida Futura)
+          </span>
+        </div>
         <table className="w-full text-left border-collapse text-[10px]">
           <thead>
             <tr className="bg-gray-50 border-b border-gray-200 text-gray-700 font-bold">
-              <th className="py-2 px-2">CARTÕES</th>
-              <th className="py-2 px-2 text-center">SETEMBRO</th>
-              <th className="py-2 px-2 text-center">OUTUBRO</th>
-              <th className="py-2 px-2 text-center">NOVEMBRO</th>
-              <th className="py-2 px-2 text-right">TOTAL</th>
+              <th className="py-1 px-2">CARTÃO DE CRÉDITO</th>
+              <th className="py-1 px-2 text-center">SET</th>
+              <th className="py-1 px-2 text-center">OUT</th>
+              <th className="py-1 px-2 text-center">NOV</th>
+              <th className="py-1 px-2 text-right">TOTAL ANUAL</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-200">
+          <tbody>
             <tr>
-              <td className="py-2 px-2 font-bold text-gray-900">Nubank Platinum</td>
-              <td className="py-2 px-2 text-right">R$ 650,00</td>
-              <td className="py-2 px-2 text-right">
-                <div className="px-2 py-1 rounded border border-blue-200 bg-blue-50/40 font-bold text-blue-900">
-                  R$ 950,00
-                </div>
-                <span className="text-[9px] text-blue-600 underline block mt-0.5">
-                  3 compras (Ver detalhes da fatura)
-                </span>
+              <td className="py-1.5 px-2 font-bold text-gray-900">
+                Nubank <span className="text-[9px] text-blue-600 block">💳 Fatura Dia 10</span>
               </td>
-              <td className="py-2 px-2 text-right text-blue-800 font-semibold">R$ 300,00</td>
-              <td className="py-2 px-2 text-right font-extrabold text-gray-900">R$ 1.900,00</td>
+              <td className="py-1.5 px-2 text-center">R$ 650,00</td>
+              <td className="py-1.5 px-2 text-center font-bold text-blue-900 bg-blue-50/60 rounded">
+                R$ 950,00
+              </td>
+              <td className="py-1.5 px-2 text-center">R$ 300,00</td>
+              <td className="py-1.5 px-2 text-right font-extrabold">R$ 1.900,00</td>
             </tr>
           </tbody>
         </table>
+      </div>
+
+      {/* Bloco 2: À Vista, Débito & Benefícios (Saída Imediata) */}
+      <div className="bg-white rounded-2xl border border-emerald-200 p-2.5 space-y-1.5">
+        <div className="flex items-center justify-between">
+          <span className="font-extrabold text-gray-900 text-xs">
+            ⚡ 2. À Vista, Débito & Benefícios (Saída Imediata)
+          </span>
+          <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold text-[9px]">
+            Saída Imediata do Caixa (D+0 • Sem Fatura)
+          </span>
+        </div>
+        <div className="flex flex-wrap gap-2 text-[10px]">
+          <span className="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-300 font-extrabold text-emerald-900">
+            💵 Dinheiro [FIXO] • R$ 350,00
+          </span>
+          <span className="px-2.5 py-1 rounded-lg bg-gray-50 border border-gray-200 font-bold text-gray-800">
+            ⚡ PIX / DEBITO • R$ 1.200,00
+          </span>
+          <span className="px-2.5 py-1 rounded-lg bg-gray-50 border border-gray-200 font-bold text-gray-800">
+            🎟️ TICKET • R$ 600,00
+          </span>
+        </div>
       </div>
     </div>
   );
@@ -1314,19 +1366,35 @@ const FinScreenReplica = ({
   );
 
   const renderRelatoriosExactCopy = () => (
-    <div className="space-y-3 text-gray-800 text-[11px]">
+    <div className="space-y-2.5 text-gray-800 text-[11px]">
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-base font-bold text-gray-900">Relatórios Financeiros</h2>
-          <p className="text-[11px] text-gray-500">
-            Personalize os 8 gráficos analíticos, filtros de período e calendário térmico
+          <p className="text-[10px] text-gray-500">
+            Explicação Simples do Professor FIN + 8 Gráficos Analíticos (Orçamento e Custo de Vida)
           </p>
         </div>
         <span className="px-3 py-1 rounded-full bg-white border border-gray-300 font-semibold text-[10px]">
           📅 Mensal • Outubro / 2026
         </span>
       </div>
-      <div className="bg-white p-3.5 rounded-2xl border border-gray-200 space-y-2">
+
+      {/* Explicação Simples do Professor FIN */}
+      <div className="bg-amber-50 p-2.5 rounded-2xl border border-amber-300 space-y-1.5">
+        <div className="flex items-center justify-between">
+          <span className="font-extrabold text-gray-900 text-xs">
+            🎓 Explicação Simples do Professor FIN (Como estão suas contas hoje?)
+          </span>
+          <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[9px]">
+            🌟 Parabéns! Gastou menos do que ganhou!
+          </span>
+        </div>
+        <p className="text-[10px] text-red-900 bg-red-50 border border-red-200 px-2.5 py-1 rounded-lg font-bold">
+          💳 Lembrete de Ouro: Cartão de Crédito é uma DÍVIDA FUTURA! E siga os 3 Passos Simples para Sair das Dívidas.
+        </p>
+      </div>
+
+      <div className="bg-white p-3 rounded-2xl border border-gray-200 space-y-2">
         <div className="flex justify-between items-center">
           <span className="font-bold text-gray-800 text-xs flex items-center gap-1.5">
             <Sliders className="w-4 h-4 text-amber-500" /> Personalizar Relatório (Grade 2x4)
@@ -1424,15 +1492,18 @@ const FinScreenReplica = ({
   );
 
   const renderConfiguracoesExactCopy = () => (
-    <div className="space-y-3 text-gray-800 text-[11px]">
-      <div className="flex items-center justify-between">
+    <div className="space-y-2.5 text-gray-800 text-[11px]">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="text-base font-bold text-gray-900">Configurações</h2>
-          <p className="text-[11px] text-gray-500">
-            Abas: Perfil (Nome, Foto, DDI/Telefone), Categorias & Subcategorias e Segurança
+          <p className="text-[10px] text-gray-500">
+            Perfil, Categorias & Metas de Subcategorias, Segurança e Canal de Sugestões
           </p>
         </div>
-        <div className="flex gap-1">
+        <div className="flex flex-wrap gap-1">
+          <span className="px-2.5 py-1 rounded-full bg-amber-100 border border-amber-300 text-amber-900 font-bold text-[10px]">
+            ✨ Rever Guia Inicial
+          </span>
           <span className="px-2.5 py-1 rounded-lg bg-amber-400 text-black font-bold text-[10px]">
             Perfil
           </span>
@@ -1444,23 +1515,29 @@ const FinScreenReplica = ({
           </span>
         </div>
       </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-white p-3.5 rounded-2xl border border-gray-200">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 bg-white p-3 rounded-2xl border border-gray-200">
         <div>
           <span className="font-bold text-gray-800 text-xs block mb-1">
-            👤 Perfil, Tema e Idioma
+            👤 Perfil, Tema e 8 Idiomas
           </span>
           <p className="text-[10px] text-gray-600">
-            Atualize seu Nome, Avatar, Telefone com DDI do País (🇧🇷 +55) e escolha Tema Claro ou
-            Escuro.
+            Atualize Nome, Avatar, Telefone com DDI (🇧🇷 +55), Tema Claro/Escuro e Idioma.
           </p>
         </div>
         <div>
           <span className="font-bold text-gray-800 text-xs block mb-1">
-            🏷️ Categorias, Subcategorias e Senha
+            🏷️ Subcategorias (Modo R$ ⇄ %)
           </span>
           <p className="text-[10px] text-gray-600">
-            Crie novas Categorias ou Subcategorias personalizadas para usar em Despesas e no
-            Orçamento!
+            Configure subcategorias e tetos mensais em R$ ou % para o seu Orçamento.
+          </p>
+        </div>
+        <div>
+          <span className="font-bold text-gray-800 text-xs block mb-1">
+            💬 Canal de Sugestões
+          </span>
+          <p className="text-[10px] text-gray-600">
+            Envie ideias e sugestões direto para <strong>financasfacil10@gmail.com</strong>!
           </p>
         </div>
       </div>
@@ -1468,32 +1545,44 @@ const FinScreenReplica = ({
   );
 
   const renderQuizExactCopy = () => (
-    <div className="space-y-3 text-gray-800 text-[11px]">
-      <div className="bg-white p-4 rounded-2xl border border-gray-200 space-y-2.5">
-        <div className="flex items-center justify-between">
-          <span className="font-bold text-gray-900 text-xs">
-            🎮 Quiz: Posso Gastar? (Simulador Antes da Compra)
+    <div className="space-y-2.5 text-gray-800 text-[11px]">
+      <div className="bg-white p-3.5 rounded-2xl border border-gray-200 space-y-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-1.5">
+          <span className="font-extrabold text-gray-900 text-xs">
+            🎓 Professor FIN (3 Telas Simples) + 🍬 Posso Gastar? + 🃏 Jogo de Cards 3D
           </span>
           <span className="px-2 py-0.5 rounded bg-amber-400 text-black font-bold text-[10px]">
-            Botões A- / A+ e Expandir Janela
+            Botões A- / A+ e Expandir
           </span>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          <div className="p-2 rounded-lg border border-gray-300">
-            <span className="text-[9px] text-gray-500 block">
-              1. Onde ou com o quê você quer gastar?
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <div className="p-2 rounded-lg bg-emerald-50 border border-emerald-200">
+            <span className="text-[9px] text-emerald-800 font-bold block">
+              Parte 1 • Suas Contas Hoje
             </span>
-            <span className="font-bold text-gray-900">Jantar de Sábado</span>
+            <span className="font-extrabold text-gray-900 text-[10px]">
+              Termômetro do Mês + Alerta: Cartão é Dívida Futura!
+            </span>
           </div>
-          <div className="p-2 rounded-lg border border-gray-300">
-            <span className="text-[9px] text-gray-500 block">
-              2. Quantas moedas custa e Qual Pote?
+          <div className="p-2 rounded-lg bg-amber-50 border border-amber-300">
+            <span className="text-[9px] text-amber-800 font-bold block">
+              Parte 2 • 🍬 Posso Gastar?
             </span>
-            <span className="font-bold text-green-700">R$ 80,00 • Pote: Lazer</span>
+            <span className="font-extrabold text-gray-900 text-[10px]">
+              Simule antes da compra (Almoço vs. Balinha)
+            </span>
+          </div>
+          <div className="p-2 rounded-lg bg-blue-50 border border-blue-200">
+            <span className="text-[9px] text-blue-800 font-bold block">
+              Parte 3 • 🃏 Jogo de Cards 3D
+            </span>
+            <span className="font-extrabold text-gray-900 text-[10px]">
+              12 Cartas que viram (Selic, CDB vs Poupança, Reserva)
+            </span>
           </div>
         </div>
         <div className="p-2 rounded-lg bg-amber-400 text-black font-extrabold text-center text-xs">
-          🍬 Ver se Sobra Balinha no Pote!
+          🍬 Posso Gastar? • 🃏 Jogar Cards de Finanças
         </div>
       </div>
     </div>

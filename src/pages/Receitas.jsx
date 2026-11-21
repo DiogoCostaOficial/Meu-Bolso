@@ -834,19 +834,21 @@ const Receitas = () => {
             <thead className="bg-gray-50 dark:bg-slate-800">
               <tr>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-slate-400 uppercase tracking-wider cursor-pointer hover:bg-gray-100 dark:hover:bg-slate-700 transition-colors group" onClick={() => handleSort('data')}>
-                  <div className="flex items-center gap-1">Data {sortConfig.key === 'data' ? (sortConfig.direction === 'asc' ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />) : <ArrowUpDown className="w-4 h-4 opacity-0 group-hover:opacity-30" />}</div>
+                  <div className="flex items-center gap-1">{t('Data')} {sortConfig.key === 'data' ? (sortConfig.direction === 'asc' ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />) : <ArrowUpDown className="w-4 h-4 opacity-0 group-hover:opacity-30" />}</div>
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-slate-400 uppercase tracking-wider cursor-pointer hover:bg-gray-100 dark:hover:bg-slate-700 group" onClick={() => handleSort('descricao')}>
-                  <div className="flex items-center gap-1">Descrição {sortConfig.key === 'descricao' ? (sortConfig.direction === 'asc' ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />) : <ArrowUpDown className="w-4 h-4 opacity-0 group-hover:opacity-30" />}</div>
+                  <div className="flex items-center gap-1">{t('Descrição')} {sortConfig.key === 'descricao' ? (sortConfig.direction === 'asc' ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />) : <ArrowUpDown className="w-4 h-4 opacity-0 group-hover:opacity-30" />}</div>
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-slate-400 uppercase tracking-wider cursor-pointer hover:bg-gray-100 dark:hover:bg-slate-700 group" onClick={() => handleSort('categoria')}>
-                  <div className="flex items-center gap-1">Categoria {sortConfig.key === 'categoria' ? (sortConfig.direction === 'asc' ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />) : <ArrowUpDown className="w-4 h-4 opacity-0 group-hover:opacity-30" />}</div>
+                  <div className="flex items-center gap-1">{t('Categoria')} {sortConfig.key === 'categoria' ? (sortConfig.direction === 'asc' ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />) : <ArrowUpDown className="w-4 h-4 opacity-0 group-hover:opacity-30" />}</div>
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-slate-400 uppercase tracking-wider">Subcategoria</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-slate-400 uppercase tracking-wider">{t('Subcategoria')}</th>
                 <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-slate-400 uppercase tracking-wider cursor-pointer hover:bg-gray-100 dark:hover:bg-slate-700 group" onClick={() => handleSort('valor')}>
-                  <div className="flex items-center justify-end gap-1">Valor {sortConfig.key === 'valor' ? (sortConfig.direction === 'asc' ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />) : <ArrowUpDown className="w-4 h-4 opacity-0 group-hover:opacity-30" />}</div>
+                  <div className="flex items-center justify-end gap-1">{t('Valor')} {sortConfig.key === 'valor' ? (sortConfig.direction === 'asc' ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />) : <ArrowUpDown className="w-4 h-4 opacity-0 group-hover:opacity-30" />}</div>
                 </th>
-                <th className="px-6 py-3 text-center text-xs font-medium text-gray-500 dark:text-slate-400 uppercase tracking-wider">Ações</th>
+                <th className="px-6 py-3 text-center text-xs font-medium text-gray-500 dark:text-slate-400 uppercase tracking-wider">
+                  <div className="flex items-center justify-center gap-1">{t('Ações')}</div>
+                </th>
               </tr>
             </thead>
             <tbody className="bg-white dark:bg-slate-900 divide-y divide-gray-200 dark:divide-slate-700">
@@ -854,8 +856,8 @@ const Receitas = () => {
                 <tr><td colSpan="6" className="px-6 py-12 text-center">
                   <div className="flex flex-col items-center justify-center text-gray-400">
                     <DollarSign className="w-16 h-16 mb-4 opacity-50" />
-                    <p className="text-lg font-medium">Nenhuma receita encontrada</p>
-                    <p className="text-sm mt-2">{receitas.length === 0 ? 'Clique em "Nova Receita" para começar' : 'Tente ajustar os filtros'}</p>
+                    <p className="text-lg font-medium">{t('Nenhuma receita encontrada')}</p>
+                    <p className="text-sm mt-2">{receitas.length === 0 ? t('Clique em "Nova Receita" para começar') : t('Tente ajustar os filtros')}</p>
                   </div>
                 </td></tr>
               ) : (
@@ -867,37 +869,40 @@ const Receitas = () => {
                         <><input type="text" name="descricao" value={inlineEditForm.descricao} onChange={handleInlineChange} className="w-full px-2 py-1 border border-gray-300 dark:border-slate-600 rounded focus:ring-2 focus:ring-green-500 focus:outline-none dark:bg-slate-800 dark:text-white" style={{ fontSize: '16px' }} />
                           <label className="flex items-center cursor-pointer text-xs mt-2">
                             <input type="checkbox" name="somarNoOrcamento" checked={inlineEditForm.somarNoOrcamento} onChange={(e) => setInlineEditForm(prev => ({ ...prev, somarNoOrcamento: e.target.checked }))} className="form-checkbox h-3 w-3 text-green-600 rounded mr-1" />
-                            <span className="text-gray-700 dark:text-slate-300 font-bold">Somar ao Orçamento</span>
+                            <span className="text-gray-700 dark:text-slate-300 font-bold">{t('Somar ao Orçamento')}</span>
                           </label></>
                       ) : (
                         <div>
-                          <div className="flex items-center gap-2 flex-wrap font-medium text-gray-900 dark:text-white">{receita.descricao}
-                            {receita.recorrente && <span className="px-2 py-0.5 text-xs bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-300 rounded-full font-semibold">Recorrente</span>}
-                            {receita.competenciaMes && <span className="px-2 py-0.5 text-[10px] bg-cyan-100 dark:bg-cyan-950/60 text-cyan-800 dark:text-cyan-300 rounded-full font-bold border border-cyan-300 dark:border-cyan-800">Competência: {receita.competenciaMes.split('-').reverse().join('/')}</span>}
+                          <div className="flex items-center gap-2 flex-wrap font-medium text-gray-900 dark:text-white">
+                            <span data-no-translate="true">{receita.descricao}</span>
+                            {receita.recorrente && <span className="px-2 py-0.5 text-xs bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-300 rounded-full font-semibold">{t('Recorrente')}</span>}
+                            {receita.competenciaMes && <span className="px-2 py-0.5 text-[10px] bg-cyan-100 dark:bg-cyan-950/60 text-cyan-800 dark:text-cyan-300 rounded-full font-bold border border-cyan-300 dark:border-cyan-800">{t('Competência')}: {receita.competenciaMes.split('-').reverse().join('/')}</span>}
                             {(isCarryoverDuplicado(receita.descricao) || isResgateReserva(receita.descricao)) ? (
-                              <span className="px-2 py-0.5 bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 text-[10px] font-bold rounded uppercase border border-amber-300 dark:border-amber-800">Saldo Anterior / Transferência (Não soma na Renda)</span>
+                              <span className="px-2 py-0.5 bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 text-[10px] font-bold rounded uppercase border border-amber-300 dark:border-amber-800">{t('Saldo Anterior / Transferência (Não soma na Renda)')}</span>
                             ) : (
-                              receita.somarNoOrcamento === false && <span className="px-2 py-0.5 bg-gray-100 dark:bg-slate-700 text-gray-600 dark:text-slate-400 text-[10px] font-bold rounded uppercase border border-gray-200 dark:border-slate-600">Fora da Renda do Mês</span>
+                              receita.somarNoOrcamento === false && <span className="px-2 py-0.5 bg-gray-100 dark:bg-slate-700 text-gray-600 dark:text-slate-400 text-[10px] font-bold rounded uppercase border border-gray-200 dark:border-slate-600">{t('Fora da Renda do Mês')}</span>
                             )}
                           </div>
-                          {receita.observacoes && <p className="text-xs text-gray-500 mt-1">{receita.observacoes}</p>}
+                          {receita.observacoes && (
+                            <p className="text-xs text-gray-500 mt-1" data-no-translate="true">{receita.observacoes}</p>
+                          )}
                         </div>
                       )}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-700 dark:text-slate-300">
                       {editingItemId === receita.id ? (
                         <select name="categoria" value={inlineEditForm.categoria} onChange={handleInlineChange} className="w-full px-2 py-1 border border-gray-300 dark:border-slate-600 rounded focus:ring-2 focus:ring-green-500 dark:bg-slate-800 dark:text-white">
-                          {categorias.map((cat, i) => <option key={i} value={cat}>{cat}</option>)}
+                          {categorias.map((cat, i) => <option key={i} value={cat}>{t(cat)}</option>)}
                         </select>
-                      ) : receita.categoria}
+                      ) : t(receita.categoria)}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-700 dark:text-slate-300">
                       {editingItemId === receita.id ? (
                         <select name="subcategoria" value={inlineEditForm.subcategoria} onChange={handleInlineChange} className="w-full px-2 py-1 border border-gray-300 dark:border-slate-600 rounded focus:ring-2 focus:ring-green-500 dark:bg-slate-800 dark:text-white">
-                          <option value="">Selecione</option>
-                          {subcategorias[inlineEditForm.categoria]?.map((sub, i) => <option key={i} value={sub}>{sub}</option>)}
+                          <option value="">{t('Selecione')}</option>
+                          {subcategorias[inlineEditForm.categoria]?.map((sub, i) => <option key={i} value={sub}>{t(sub)}</option>)}
                         </select>
-                      ) : (receita.subcategoria || '-')}
+                      ) : (receita.subcategoria ? t(receita.subcategoria) : '-')}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-right font-bold text-green-600 dark:text-green-400">
                       {editingItemId === receita.id ? (
@@ -907,13 +912,13 @@ const Receitas = () => {
                     <td className="px-6 py-4 whitespace-nowrap text-center text-sm font-medium">
                       {editingItemId === receita.id ? (
                         <div className="flex items-center justify-center gap-3">
-                          <button onClick={() => handleInlineSave(receita.id)} className="text-green-600 hover:text-green-900 transition" title="Salvar"><Check className="w-5 h-5" /></button>
-                          <button onClick={handleInlineCancel} className="text-gray-600 hover:text-gray-900 transition" title="Cancelar"><XCircle className="w-5 h-5" /></button>
+                          <button onClick={() => handleInlineSave(receita.id)} className="text-green-600 hover:text-green-900 transition" title={t('Salvar')}><Check className="w-5 h-5" /></button>
+                          <button onClick={handleInlineCancel} className="text-gray-600 hover:text-gray-900 transition" title={t('Cancelar')}><XCircle className="w-5 h-5" /></button>
                         </div>
                       ) : (
                         <div className="flex items-center justify-center gap-3">
-                          <button onClick={() => iniciarEdicaoInline(receita)} className="text-blue-600 hover:text-blue-900 transition" title="Editar"><Edit className="w-5 h-5" /></button>
-                          <button onClick={() => excluirReceita(receita.id)} className="text-red-600 hover:text-red-900 transition" title="Excluir"><Trash2 className="w-5 h-5" /></button>
+                          <button onClick={() => iniciarEdicaoInline(receita)} className="text-blue-600 hover:text-blue-900 transition" title={t('Editar')}><Edit className="w-5 h-5" /></button>
+                          <button onClick={() => excluirReceita(receita.id)} className="text-red-600 hover:text-red-900 transition" title={t('Excluir')}><Trash2 className="w-5 h-5" /></button>
                         </div>
                       )}
                     </td>
@@ -929,42 +934,45 @@ const Receitas = () => {
           {receitasFiltradas.length === 0 ? (
             <div className="py-12 text-center">
               <DollarSign className="w-12 h-12 mx-auto text-gray-300 mb-3" />
-              <p className="text-gray-500">Nenhuma receita encontrada</p>
-              <p className="text-sm text-gray-400 mt-1">{receitas.length === 0 ? 'Toque em "Nova Receita" para começar' : 'Tente ajustar os filtros'}</p>
+              <p className="text-gray-500">{t('Nenhuma receita encontrada')}</p>
+              <p className="text-sm text-gray-400 mt-1">{receitas.length === 0 ? t('Toque em "Nova Receita" para começar') : t('Tente ajustar os filtros')}</p>
             </div>
           ) : (
             sortedReceitas.map((receita) => (
               <div key={receita.id} className="p-4 hover:bg-gray-50 dark:hover:bg-slate-800/50 transition">
                 {editingItemId === receita.id ? (
                   <div className="space-y-3">
-                    <input type="text" name="descricao" value={inlineEditForm.descricao} onChange={handleInlineChange} className="w-full px-3 py-3 border border-gray-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-green-500 dark:bg-slate-800 dark:text-white" placeholder="Descrição" style={{ fontSize: '16px' }} />
-                    <input type="number" name="valor" value={inlineEditForm.valor} onChange={handleInlineChange} step="0.01" min="0.01" className="w-full px-3 py-3 border border-gray-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-green-500 dark:bg-slate-800 dark:text-white" placeholder="Valor" style={{ fontSize: '16px' }} />
+                    <input type="text" name="descricao" value={inlineEditForm.descricao} onChange={handleInlineChange} className="w-full px-3 py-3 border border-gray-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-green-500 dark:bg-slate-800 dark:text-white" placeholder={t('Descrição')} style={{ fontSize: '16px' }} />
+                    <input type="number" name="valor" value={inlineEditForm.valor} onChange={handleInlineChange} step="0.01" min="0.01" className="w-full px-3 py-3 border border-gray-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-green-500 dark:bg-slate-800 dark:text-white" placeholder={t('Valor')} style={{ fontSize: '16px' }} />
                     <select name="categoria" value={inlineEditForm.categoria} onChange={handleInlineChange} className="w-full px-3 py-3 border border-gray-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-green-500 dark:bg-slate-800 dark:text-white" style={{ fontSize: '16px' }}>
-                      {categorias.map((cat, i) => <option key={i} value={cat}>{cat}</option>)}
+                      {categorias.map((cat, i) => <option key={i} value={cat}>{t(cat)}</option>)}
                     </select>
                     <div className="flex gap-3">
-                      <button onClick={() => handleInlineSave(receita.id)} className="flex-1 py-3 bg-green-600 text-white rounded-lg font-semibold flex items-center justify-center gap-2"><Check className="w-4 h-4" /> Salvar</button>
-                      <button onClick={handleInlineCancel} className="flex-1 py-3 bg-gray-200 dark:bg-slate-700 text-gray-700 dark:text-slate-300 rounded-lg font-semibold flex items-center justify-center gap-2"><XCircle className="w-4 h-4" /> Cancelar</button>
+                      <button onClick={() => handleInlineSave(receita.id)} className="flex-1 py-3 bg-green-600 text-white rounded-lg font-semibold flex items-center justify-center gap-2"><Check className="w-4 h-4" /> {t('Salvar')}</button>
+                      <button onClick={handleInlineCancel} className="flex-1 py-3 bg-gray-200 dark:bg-slate-700 text-gray-700 dark:text-slate-300 rounded-lg font-semibold flex items-center justify-center gap-2"><XCircle className="w-4 h-4" /> {t('Cancelar')}</button>
                     </div>
                   </div>
                 ) : (
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="font-semibold text-gray-900 dark:text-white">{receita.descricao}</span>
-                        {receita.recorrente && <span className="text-xs bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-300 px-2 py-0.5 rounded-full">Recorrente</span>}
+                        <span className="font-semibold text-gray-900 dark:text-white" data-no-translate="true">{receita.descricao}</span>
+                        {receita.recorrente && <span className="text-xs bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-300 px-2 py-0.5 rounded-full">{t('Recorrente')}</span>}
                       </div>
+                      {receita.observacoes && (
+                        <p className="text-xs text-gray-500 mt-1" data-no-translate="true">{receita.observacoes}</p>
+                      )}
                       <div className="flex items-center gap-3 mt-1">
                         <span className="text-xs text-gray-500 dark:text-slate-400">{formatarData(receita.data)}</span>
-                        <span className="text-xs text-gray-500 dark:text-slate-400">{receita.categoria}</span>
-                        {receita.subcategoria && <span className="text-xs text-gray-400">{receita.subcategoria}</span>}
+                        <span className="text-xs text-gray-500 dark:text-slate-400">{t(receita.categoria)}</span>
+                        {receita.subcategoria && <span className="text-xs text-gray-400">{t(receita.subcategoria)}</span>}
                       </div>
                     </div>
                     <div className="flex flex-col items-end gap-2 flex-shrink-0">
                       <span className="text-lg font-bold text-green-600 dark:text-green-400">{formatarMoeda(receita.valor)}</span>
                       <div className="flex items-center gap-2">
-                        <button onClick={() => iniciarEdicaoInline(receita)} className="p-2 text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-lg transition" title="Editar"><Edit className="w-4 h-4" /></button>
-                        <button onClick={() => excluirReceita(receita.id)} className="p-2 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition" title="Excluir"><Trash2 className="w-4 h-4" /></button>
+                        <button onClick={() => iniciarEdicaoInline(receita)} className="p-2 text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-lg transition" title={t('Editar')}><Edit className="w-4 h-4" /></button>
+                        <button onClick={() => excluirReceita(receita.id)} className="p-2 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition" title={t('Excluir')}><Trash2 className="w-4 h-4" /></button>
                       </div>
                     </div>
                   </div>
