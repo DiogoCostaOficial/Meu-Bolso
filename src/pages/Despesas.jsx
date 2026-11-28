@@ -1369,7 +1369,7 @@ const Despesas = () => {
                             .filter(c => !c.diaVencimento && !c.valores?._diaVencimento)
                             .map(c => (
                               <option key={c.id || c.nome} value={c.nome}>
-                                {c.nome} (À Vista / Sem Fatura)
+                                {c.nome}
                               </option>
                             ))}
                         </optgroup>
@@ -2244,11 +2244,31 @@ const Despesas = () => {
                                     className="w-full px-1.5 py-0.5 border border-gray-300 rounded text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none"
                                   >
                                     <option value="">{t('Sem cartão vinculado')}</option>
-                                    {cartoes.map(c => (
-                                      <option key={c.id || c.nome} value={c.nome}>
-                                        {c.nome} {c.banco ? `(${c.banco})` : ''}
-                                      </option>
-                                    ))}
+                                    {cartoes.filter(c => Boolean(c.diaVencimento || c.valores?._diaVencimento)).length > 0 && (
+                                      <optgroup label="💳 Cartões de Crédito (Fatura Futura)">
+                                        {cartoes
+                                          .filter(c => Boolean(c.diaVencimento || c.valores?._diaVencimento))
+                                          .map(c => {
+                                            const diaV = c.diaVencimento || c.valores?._diaVencimento;
+                                            return (
+                                              <option key={c.id || c.nome} value={c.nome}>
+                                                {c.nome} (Venc. dia {String(diaV).padStart(2, '0')})
+                                              </option>
+                                            );
+                                          })}
+                                      </optgroup>
+                                    )}
+                                    {cartoes.filter(c => !c.diaVencimento && !c.valores?._diaVencimento).length > 0 && (
+                                      <optgroup label="⚡ À Vista, PIX, Débito e Vales (Pago na Hora)">
+                                        {cartoes
+                                          .filter(c => !c.diaVencimento && !c.valores?._diaVencimento)
+                                          .map(c => (
+                                            <option key={c.id || c.nome} value={c.nome}>
+                                              {c.nome}
+                                            </option>
+                                          ))}
+                                      </optgroup>
+                                    )}
                                   </select>
                                 </div>
                               </div>
