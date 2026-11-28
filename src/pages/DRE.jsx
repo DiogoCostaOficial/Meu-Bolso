@@ -13,6 +13,7 @@ const DRE = () => {
   // Estados
   const [receitas, setReceitas] = useState([]);
   const [despesas, setDespesas] = useState([]);
+  const [categoriasUsuario, setCategoriasUsuario] = useState([]);
   const [periodoSelecionado, setPeriodoSelecionado] = useState('mensal');
   const [mesSelecionado, setMesSelecionado] = useState('01');
   const [trimestreSelecionado, setTrimestreSelecionado] = useState('1');
@@ -50,6 +51,11 @@ const DRE = () => {
 
         setReceitas(Array.isArray(userData.receitas) ? userData.receitas : []);
         setDespesas(Array.isArray(userData.despesas) ? userData.despesas : []);
+        if (Array.isArray(userData.categorias)) {
+          setCategoriasUsuario(
+            [...userData.categorias].sort((a, b) => (a.ordem ?? 9999) - (b.ordem ?? 9999))
+          );
+        }
       } catch (error) {
         console.error('Erro ao carregar dados do usuário:', error);
         setReceitas([]);
@@ -176,9 +182,17 @@ const DRE = () => {
       agrupado[categoria] += Number(item.valor) || 0;
     });
 
+    const ordemNomes = categoriasUsuario.map(c => String(c.nome || '').trim().toLowerCase());
     return Object.entries(agrupado)
       .map(([categoria, valor]) => ({ categoria, valor }))
-      .sort((a, b) => b.valor - a.valor);
+      .sort((a, b) => {
+        const idxA = ordemNomes.indexOf(String(a.categoria || '').trim().toLowerCase());
+        const idxB = ordemNomes.indexOf(String(b.categoria || '').trim().toLowerCase());
+        if (idxA !== -1 && idxB !== -1) return idxA - idxB;
+        if (idxA !== -1) return -1;
+        if (idxB !== -1) return 1;
+        return b.valor - a.valor;
+      });
   };
 
   // Função para calcular porcentagens

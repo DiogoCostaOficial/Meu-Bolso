@@ -124,6 +124,7 @@ const Relatorios = () => {
   const [dadosSubcategorias, setDadosSubcategorias] = useState([]);
   const [dadosComparativosMensais, setDadosComparativosMensais] = useState([]);
   const [listaCategoriasAtivas, setListaCategoriasAtivas] = useState([]);
+  const [categoriasUsuario, setCategoriasUsuario] = useState([]);
   const [categoriaRelatorioAtiva, setCategoriaRelatorioAtiva] = useState('todos'); // 'todos' | 'essenciais' | 'avancados'
   const [despesasPeriodo, setDespesasPeriodo] = useState([]);
 
@@ -267,6 +268,25 @@ const [dadosCustoVida, setDadosCustoVida] = useState(null);
       const response = await api.get('/user/dados');
       const { receitas = [], despesas = [], orcamentos = [], categorias = [] } = response.data.dados || {};
 
+      // Ordem personalizada escolhida pelo usuário no Orçamento/Configurações
+      const categoriasOrdenadas = Array.isArray(categorias) && categorias.length > 0
+        ? [...categorias].sort((a, b) => (a.ordem ?? 9999) - (b.ordem ?? 9999))
+        : [];
+      setCategoriasUsuario(categoriasOrdenadas);
+
+      const ordemNomesUsuario = categoriasOrdenadas.length > 0
+        ? categoriasOrdenadas.map(c => String(c.nome || '').trim().toLowerCase())
+        : ORDEM_CATEGORIAS.map(n => n.toLowerCase());
+
+      const getIndiceOrdemCategoria = (nomeCat) => {
+        if (!nomeCat) return 9999;
+        const norm = String(nomeCat).trim().toLowerCase();
+        const idxUser = ordemNomesUsuario.indexOf(norm);
+        if (idxUser !== -1) return idxUser;
+        const idxDefault = ORDEM_CATEGORIAS.findIndex(c => c.toLowerCase() === norm);
+        return idxDefault !== -1 ? 100 + idxDefault : 9999;
+      };
+
       // Helper robusto para extração de data em qualquer formato (YYYY-MM-DD, DD/MM/YYYY, ISO)
       const parseItemDate = (item) => {
         const raw = item?.data || item?.dataLancamento || item?.dataVencimento || item?.dataCompra;
@@ -386,14 +406,16 @@ const [dadosCustoVida, setDadosCustoVida] = useState(null);
         return 0;
       };
 
-      const dadosCat = Object.keys(categoriasMap).map(cat => ({
-        categoria: cat,
-        receitas: 0,
-        despesas: categoriasMap[cat]
-      }));
+      const dadosCat = Object.keys(categoriasMap)
+        .map(cat => ({
+          categoria: cat,
+          receitas: 0,
+          despesas: categoriasMap[cat]
+        }))
+        .sort((a, b) => getIndiceOrdemCategoria(a.categoria) - getIndiceOrdemCategoria(b.categoria));
       setDadosPorCategoria(dadosCat);
 
-      // Dados Pizza - Ordenados conforme ORDEM_CATEGORIAS
+      // Dados Pizza - Ordenados conforme a ordem definida pelo usuário
       let dadosPiz = Object.keys(categoriasMap).map(cat => ({
         name: cat,
         value: categoriasMap[cat]
@@ -410,17 +432,17 @@ const [dadosCustoVida, setDadosCustoVida] = useState(null);
       }
 
       dadosPiz.sort((a, b) => {
-        const indexA = ORDEM_CATEGORIAS.indexOf(a.name);
-        const indexB = ORDEM_CATEGORIAS.indexOf(b.name);
-        if (indexA !== -1 && indexB !== -1) return indexA - indexB;
-        if (indexA !== -1) return -1;
-        if (indexB !== -1) return 1;
-        return a.name.localeCompare(b.name);
+        const diff = getIndiceOrdemCategoria(a.name) - getIndiceOrdemCategoria(b.name);
+        return diff !== 0 ? diff : a.name.localeCompare(b.name);
       });
       setDadosPizza(dadosPiz);
 
-      // Dados Orçamento - use selected budget
+      // Dados Orçamento - use selected budget (ordenado conforme escolha do usuário)
       if (orcamentoSelecionado && orcamentoSelecionado.categorias) {
+        const categoriasOrcOrdenadas = [...orcamentoSelecionado.categorias].sort(
+          (a, b) => getIndiceOrdemCategoria(a.nome) - getIndiceOrdemCategoria(b.nome)
+        );
+
         let totalSemanasMes = 4.33;
         if (periodoSelecionado === 'mensal') {
           const mesNum = parseInt(mesSelecionado) || (new Date().getMonth() + 1);
@@ -435,7 +457,7 @@ const [dadosCustoVida, setDadosCustoVida] = useState(null);
 
         const semanasRest = (periodoSelecionado === 'mensal' && semanasRestantes > 0) ? semanasRestantes : totalSemanasMes;
 
-        const dadosOrc = orcamentoSelecionado.categorias.map(catOrc => {
+        const dadosOrc = categoriasOrcOrdenadas.map(catOrc => {
           const gastoCalculado = findGastoNaCategoria(catOrc.nome);
           const gasto = gastoCalculado > 0 ? gastoCalculado : (parseValor(catOrc.gastoAtual) || 0);
           const planejado = catOrc.valor || (parseFloat(orcamentoSelecionado.rendaReal || orcamentoSelecionado.rendaPrevista || 0) * (catOrc.percentual || 0) / 100);
@@ -461,17 +483,13 @@ const [dadosCustoVida, setDadosCustoVida] = useState(null);
         });
         setDadosOrcamento(dadosOrc);
 
-        // NOVO: Dados Pizza Orçamento - Também Ordenados
-        const dadosPizOrc = orcamentoSelecionado.categorias.map(catOrc => ({
+        // NOVO: Dados Pizza Orçamento - Também Ordenados pela ordem escolhida pelo usuário
+        const dadosPizOrc = categoriasOrcOrdenadas.map(catOrc => ({
           name: catOrc.nome,
           value: catOrc.valor || (parseFloat(orcamentoSelecionado.rendaReal || orcamentoSelecionado.rendaPrevista || 0) * (catOrc.percentual || 0) / 100)
         })).sort((a, b) => {
-          const indexA = ORDEM_CATEGORIAS.indexOf(a.name);
-          const indexB = ORDEM_CATEGORIAS.indexOf(b.name);
-          if (indexA !== -1 && indexB !== -1) return indexA - indexB;
-          if (indexA !== -1) return -1;
-          if (indexB !== -1) return 1;
-          return a.name.localeCompare(b.name);
+          const diff = getIndiceOrdemCategoria(a.name) - getIndiceOrdemCategoria(b.name);
+          return diff !== 0 ? diff : a.name.localeCompare(b.name);
         });
         setDadosPizzaOrcamento(dadosPizOrc);
       } else {
@@ -581,18 +599,20 @@ const [dadosCustoVida, setDadosCustoVida] = useState(null);
         setCalcularDadosTrimestrais([]);
       }
 
-      // Processamento de Subcategorias (MELHORADO: Inclui categorias das configurações mesmo sem despesas)
-      // 1. Pegar categorias das configurações do usuário
-      const categoriasConfig = response.data.dados?.categorias || [];
+      // Processamento de Subcategorias (MELHORADO: Preserva a ordem das categorias escolhida pelo usuário)
+      // 1. Pegar categorias das configurações do usuário já ordenadas
+      const categoriasConfig = categoriasOrdenadas;
       
       // 2. Extrair categorias que já possuem despesas
       const categoriasComDespesas = [...new Set(despesas.map(d => d.categoria))].filter(Boolean);
 
-      // 3. Unir e remover duplicatas, mantendo a ordem das configurações primeiro
+      // 3. Unir e remover duplicatas, mantendo exatamente a ordem das configurações do usuário primeiro
       const nomesCategoriasUnicas = [
         ...categoriasConfig.map(c => c.nome),
-        ...categoriasComDespesas.filter(nome => !categoriasConfig.some(c => c.nome === nome))
-      ].sort();
+        ...categoriasComDespesas
+          .filter(nome => !categoriasConfig.some(c => String(c.nome || '').trim().toLowerCase() === String(nome || '').trim().toLowerCase()))
+          .sort((a, b) => getIndiceOrdemCategoria(a) - getIndiceOrdemCategoria(b))
+      ];
 
       // Criar lista para o dropdown
       const listaFiltro = nomesCategoriasUnicas.map((cat, index) => ({
@@ -833,13 +853,17 @@ const [dadosCustoVida, setDadosCustoVida] = useState(null);
     }
   };
 
-  // Função para garantir cores consistentes entre os gráficos baseada no nome da categoria
+  // Função para garantir cores consistentes entre os gráficos baseada na cor/ordem escolhida pelo usuário
   const getCorCategoria = useCallback((nome) => {
-    // Primeiro tenta usar a ordem fixa para cores estáveis
+    const catUser = categoriasUsuario.find(c => matchCat(c.nome, nome));
+    if (catUser && catUser.cor) return catUser.cor;
+
+    const indexUser = categoriasUsuario.findIndex(c => matchCat(c.nome, nome));
+    if (indexUser !== -1) return COLORS[indexUser % COLORS.length];
+
     const indexFixa = ORDEM_CATEGORIAS.indexOf(nome);
     if (indexFixa !== -1) return COLORS[indexFixa % COLORS.length];
 
-    // Caso seja uma categoria personalizada, mapeia baseada nas outras categorias presentes
     const todasCategorias = Array.from(new Set([
       ...dadosPizza.map(d => d.name),
       ...dadosPizzaOrcamento.map(d => d.name)
@@ -847,7 +871,7 @@ const [dadosCustoVida, setDadosCustoVida] = useState(null);
     
     const indexExtra = todasCategorias.indexOf(nome);
     return COLORS[(ORDEM_CATEGORIAS.length + indexExtra) % COLORS.length];
-  }, [dadosPizza, dadosPizzaOrcamento]);
+  }, [categoriasUsuario, dadosPizza, dadosPizzaOrcamento]);
 
   const renderChartContent = (id) => {
     switch (id) {

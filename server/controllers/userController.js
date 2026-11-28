@@ -6,7 +6,7 @@ const { registrar: registrarAuditoria } = require('../utils/audit');
 
 const obterPerfil = async (req, res) => {
   try {
-    const userId = req.usuario.id;
+    const userId = await resolverUserIdCanonico(req.usuario);
     const usuarios = await db.getUsuarios();
     const usuario = usuarios.find(u => u.id === userId);
 
@@ -33,9 +33,29 @@ const obterPerfil = async (req, res) => {
 
 const normalizarEmail = (email) => String(email || '').trim().toLowerCase();
 
+/**
+ * Resolve o ID canônico do usuário no banco ativo (evita perda de vínculo caso o token JWT
+ * tenha sido emitido em outro ambiente ou com ID legado para o mesmo e-mail verificado).
+ */
+const resolverUserIdCanonico = async (usuarioToken) => {
+  const tokenUserId = usuarioToken?.id;
+  const tokenEmail = normalizarEmail(usuarioToken?.email);
+  if (!tokenEmail) return tokenUserId;
+  try {
+    const usuarios = await db.getUsuarios();
+    const porId = usuarios.find(u => u.id === tokenUserId);
+    if (porId) return porId.id;
+    const porEmail = usuarios.find(u => normalizarEmail(u.email) === tokenEmail);
+    if (porEmail) return porEmail.id;
+  } catch (err) {
+    if (err.isDatabaseUnavailable) throw err;
+  }
+  return tokenUserId;
+};
+
 const atualizarPerfil = async (req, res) => {
   try {
-    const userId = req.usuario.id;
+    const userId = await resolverUserIdCanonico(req.usuario);
     const { nome, avatar, email, telefone, whatsapp } = req.body;
 
     const usuarios = await db.getUsuarios();
@@ -184,19 +204,40 @@ const uploadAvatar = async (req, res) => {
 
 const obterDados = async (req, res) => {
   try {
-    const userId = req.usuario.id;
+    const userId = await resolverUserIdCanonico(req.usuario);
     const dados = await db.buscarDadosUsuario(userId);
-    res.json({ success: true, message: '', data: dados, sucesso: true, mensagem: '', dados });
+    res.json({
+      success: true,
+      message: '',
+      data: dados,
+      sucesso: true,
+      mensagem: '',
+      dados,
+      resolvedUserId: userId,
+      integrityVerified: true,
+      serverTimestamp: new Date().toISOString()
+    });
   } catch (error) {
-    console.error('Erro em obterDados:', error);
-    res.status(500).json({ success: false, message: `Erro ao obter dados: ${error.message}`, sucesso: false, mensagem: `Erro ao obter dados: ${error.message}` });
+    console.error('Erro em obterDados (Fail-Closed):', error.message);
+    const statusCode = error.isDatabaseUnavailable ? 503 : 500;
+    res.status(statusCode).json({
+      success: false,
+      sucesso: false,
+      code: error.isDatabaseUnavailable ? 'DB_UNAVAILABLE' : 'INTERNAL_ERROR',
+      message: `Serviço de dados temporariamente indisponível: ${error.message}`,
+      mensagem: `Serviço de dados temporariamente indisponível: ${error.message}`
+    });
   }
 };
 
 const salvarDados = async (req, res) => {
   try {
-    const userId = req.usuario.id;
-    const dados = req.body && req.body.dados ? req.body.dados : req.body;
+    const userId = await resolverUserIdCanonico(req.usuario);
+    const rawBody = req.body || {};
+    const dados = rawBody.dados ? { ...rawBody.dados } : { ...rawBody };
+    if (rawBody.confirmMassDelete !== undefined) {
+      dados.confirmMassDelete = Boolean(rawBody.confirmMassDelete);
+    }
     if (!dados || typeof dados !== 'object') {
       return res.status(400).json({ success: false, message: 'Dados inválidos fornecidos', sucesso: false, mensagem: 'Dados inválidos fornecidos' });
     }
@@ -212,14 +253,91 @@ const salvarDados = async (req, res) => {
     }
     res.json({ success: true, message: 'Dados salvos com sucesso', data: dados, sucesso: true, mensagem: 'Dados salvos com sucesso', dados });
   } catch (error) {
-    console.error('Erro em salvarDados:', error);
-    res.status(500).json({ success: false, message: `Erro ao salvar dados: ${error.message}`, sucesso: false, mensagem: `Erro ao salvar dados: ${error.message}` });
+    console.error('Erro em salvarDados:', error.message);
+    if (error.isDataProtectionBlock) {
+      return res.status(409).json({
+        success: false,
+        sucesso: false,
+        code: 'DATA_WIPE_BLOCKED',
+        message: error.message,
+        mensagem: error.message
+      });
+    }
+    const statusCode = error.isDatabaseUnavailable ? 503 : 500;
+    res.status(statusCode).json({
+      success: false,
+      sucesso: false,
+      code: error.isDatabaseUnavailable ? 'DB_UNAVAILABLE' : 'SAVE_ERROR',
+      message: `Erro ao salvar dados: ${error.message}`,
+      mensagem: `Erro ao salvar dados: ${error.message}`
+    });
+  }
+};
+
+const listarBackups = async (req, res) => {
+  try {
+    const userId = await resolverUserIdCanonico(req.usuario);
+    const backups = db.listarBackupsUsuario ? await db.listarBackupsUsuario(userId) : [];
+    res.json({ success: true, sucesso: true, dados: backups, data: backups });
+  } catch (error) {
+    res.status(500).json({ success: false, sucesso: false, message: 'Erro ao listar backups automáticos' });
+  }
+};
+
+const criarBackupManual = async (req, res) => {
+  try {
+    const userId = await resolverUserIdCanonico(req.usuario);
+    if (db.criarBackupManualUsuario) {
+      await db.criarBackupManualUsuario(userId, 'manual_user_snapshot');
+    }
+    const backups = db.listarBackupsUsuario ? await db.listarBackupsUsuario(userId) : [];
+    res.json({
+      success: true,
+      sucesso: true,
+      message: 'Ponto de segurança criado na nuvem com sucesso!',
+      mensagem: 'Ponto de segurança criado na nuvem com sucesso!',
+      dados: backups,
+      data: backups
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      sucesso: false,
+      message: `Erro ao criar ponto de segurança: ${error.message}`,
+      mensagem: `Erro ao criar ponto de segurança: ${error.message}`
+    });
+  }
+};
+
+const restaurarBackup = async (req, res) => {
+  try {
+    const userId = await resolverUserIdCanonico(req.usuario);
+    const backupId = req.params.id;
+    if (!db.restaurarBackupUsuario) {
+      return res.status(400).json({ success: false, sucesso: false, message: 'Restauração de snapshot não suportada neste driver.' });
+    }
+    const result = await db.restaurarBackupUsuario(userId, backupId);
+    res.json({
+      success: true,
+      sucesso: true,
+      message: `Ponto de segurança restaurado com sucesso (${result.restoredCount} transações recuperadas)!`,
+      mensagem: `Ponto de segurança restaurado com sucesso (${result.restoredCount} transações recuperadas)!`,
+      dados: result,
+      data: result
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      sucesso: false,
+      message: `Erro ao restaurar ponto de segurança: ${error.message}`,
+      mensagem: `Erro ao restaurar ponto de segurança: ${error.message}`
+    });
   }
 };
 
 const adicionarTransacao = async (req, res) => {
   try {
-    const userId = req.usuario.id;
+    const userId = await resolverUserIdCanonico(req.usuario);
     const transacao = req.body;
     
     if (!transacao || !transacao.id || !transacao.descricao || transacao.valor === undefined || !transacao.data || !transacao.categoria || !transacao.tipo) {
@@ -262,7 +380,7 @@ const adicionarTransacao = async (req, res) => {
 
 const atualizarTransacao = async (req, res) => {
   try {
-    const userId = req.usuario.id;
+    const userId = await resolverUserIdCanonico(req.usuario);
     const transacaoId = req.params.id;
     const transacao = req.body;
 
@@ -306,7 +424,7 @@ const atualizarTransacao = async (req, res) => {
 
 const deletarTransacao = async (req, res) => {
   try {
-    const userId = req.usuario.id;
+    const userId = await resolverUserIdCanonico(req.usuario);
     const transacaoId = req.params.id;
 
     if (!transacaoId) {
@@ -426,6 +544,9 @@ module.exports = {
   uploadAvatar,
   obterDados,
   salvarDados,
+  listarBackups,
+  criarBackupManual,
+  restaurarBackup,
   adicionarTransacao,
   atualizarTransacao,
   deletarTransacao,

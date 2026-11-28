@@ -100,7 +100,8 @@ const inicializarDB = async () => {
                         ALTER TABLE categories 
                         ADD COLUMN IF NOT EXISTS tipo_meta VARCHAR(20),
                         ADD COLUMN IF NOT EXISTS valor_meta NUMERIC(15, 2),
-                        ADD COLUMN IF NOT EXISTS metas_subcategorias JSONB DEFAULT '{}'::jsonb;
+                        ADD COLUMN IF NOT EXISTS metas_subcategorias JSONB DEFAULT '{}'::jsonb,
+                        ADD COLUMN IF NOT EXISTS ordem INTEGER DEFAULT 0;
 
                         ALTER TABLE transactions 
                         ADD COLUMN IF NOT EXISTS cartao TEXT,
@@ -132,6 +133,15 @@ const inicializarDB = async () => {
                             created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
                         );
                         CREATE INDEX IF NOT EXISTS idx_audit_log_created ON audit_log(created_at DESC);
+
+                        CREATE TABLE IF NOT EXISTS user_data_backups (
+                            id TEXT PRIMARY KEY,
+                            user_id TEXT NOT NULL,
+                            motivo TEXT,
+                            dados JSONB NOT NULL,
+                            created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+                        );
+                        CREATE INDEX IF NOT EXISTS idx_user_data_backups_user ON user_data_backups(user_id, created_at DESC);
                     `);
                     console.log('✅ Migração de colunas e tabelas concluída com sucesso no PostgreSQL!');
                 } catch (colErr) {
@@ -176,8 +186,11 @@ const getUsuarios = async () => {
             ativo: u.ativo !== false && u.status !== 'Inativo'
         }));
     } catch (err) {
-        console.error('Erro ao buscar usuários:', err);
-        return [];
+        console.error('Erro crítico ao buscar usuários no PostgreSQL (Fail-Closed):', err.message);
+        const dbError = new Error('Banco de dados temporariamente indisponível ao consultar usuários.');
+        dbError.isDatabaseUnavailable = true;
+        dbError.cause = err;
+        throw dbError;
     }
 };
 
@@ -202,8 +215,8 @@ const syncLocalUsersJson = async () => {
             avatar: u.avatar,
             verificado: u.verificado,
             primeiroAcesso: u.primeiro_acesso,
-            otpCodigo: u.otp_codigo,
-            otpExpira: u.otp_expiracao ? new Date(u.otp_expiracao).toISOString() : null,
+            otpCodigo: null,
+            otpExpira: null,
             dataCriacao: u.created_at ? new Date(u.created_at).toISOString() : null,
             ultimoAcesso: u.ultimo_acesso ? new Date(u.ultimo_acesso).toISOString() : null,
             pais: u.pais || 'Brasil',
@@ -297,7 +310,7 @@ const buscarDadosUsuario = async (userId) => {
         const receitasRes = await client.query("SELECT * FROM transactions WHERE user_id = $1 AND tipo = 'receita'", [userId]);
         const despesasRes = await client.query("SELECT * FROM transactions WHERE user_id = $1 AND tipo = 'despesa'", [userId]);
         const transferenciasRes = await client.query("SELECT * FROM transactions WHERE user_id = $1 AND tipo = 'transferencia'", [userId]).catch(() => ({ rows: [] }));
-        const categoriasRes = await client.query("SELECT * FROM categories WHERE user_id = $1", [userId]);
+        const categoriasRes = await client.query("SELECT * FROM categories WHERE user_id = $1 ORDER BY COALESCE(ordem, 999999) ASC, created_at ASC, id ASC", [userId]);
         const orcamentosRes = await client.query("SELECT * FROM budgets WHERE user_id = $1", [userId]);
         const cartoesRes = await client.query("SELECT * FROM cards WHERE user_id = $1", [userId]);
         const tripsRes = await client.query("SELECT * FROM trips WHERE user_id = $1", [userId]).catch(() => ({ rows: [] }));
@@ -307,10 +320,12 @@ const buscarDadosUsuario = async (userId) => {
         const budgetsByMonth = {};
         const ajustesCaixa = {};
 
-        // Create a map of category colors
+        // Create a map of category colors and user-defined order
         const categoryColors = {};
-        categoriasRes.rows.forEach(c => {
+        const categoryOrderMap = {};
+        categoriasRes.rows.forEach((c, idx) => {
             categoryColors[c.nome] = c.cor;
+            categoryOrderMap[String(c.nome || '').trim().toLowerCase()] = c.ordem !== null && c.ordem !== undefined ? Number(c.ordem) : idx;
         });
 
         rawBudgets.forEach(row => {
@@ -406,10 +421,13 @@ const buscarDadosUsuario = async (userId) => {
                     tipoMeta: (orc.metaTipos && orc.metaTipos[cat.nome]) ? orc.metaTipos[cat.nome] : 'percentual'
                 }));
             }
-            orc.categorias = orc.categorias.map(cat => ({
-                ...cat,
-                metasSubcategorias: (orc.subMetas && orc.subMetas[cat.nome]) ? orc.subMetas[cat.nome] : {}
-            }));
+            orc.categorias = orc.categorias
+                .map(cat => ({
+                    ...cat,
+                    ordem: categoryOrderMap[String(cat.nome || '').trim().toLowerCase()] ?? 9999,
+                    metasSubcategorias: (orc.subMetas && orc.subMetas[cat.nome]) ? orc.subMetas[cat.nome] : {}
+                }))
+                .sort((a, b) => (a.ordem ?? 9999) - (b.ordem ?? 9999));
             // Cleanup internal meta field
             delete orc.metaPercentuais;
             delete orc.metaTipos;
@@ -462,23 +480,24 @@ const buscarDadosUsuario = async (userId) => {
                 };
             }),
             categorias: categoriasRes.rows.length > 0
-                ? categoriasRes.rows.map(c => ({
+                ? categoriasRes.rows.map((c, idx) => ({
                     id: c.id,
                     nome: c.nome,
                     tipo: c.tipo,
                     subcategorias: c.subcategorias,
                     cor: c.cor,
                     icone: c.icone,
+                    ordem: c.ordem !== null && c.ordem !== undefined ? Number(c.ordem) : idx,
                     tipoMeta: c.tipo_meta || null,
                     valorMeta: c.valor_meta !== null && c.valor_meta !== undefined ? parseFloat(c.valor_meta) : null,
                     metasSubcategorias: typeof c.metas_subcategorias === 'string' ? JSON.parse(c.metas_subcategorias) : (c.metas_subcategorias || {})
                 }))
                 : [
-                    { id: `cat-${userId}-fixas`, nome: 'Despesas Fixas', cor: '#3B82F6', tipoMeta: 'percentual', valorMeta: 50, subcategorias: ['Moradia', 'Mercado', 'Saúde', 'Carro', 'Transporte', 'Bichos', 'Diversos Fixos'] },
-                    { id: `cat-${userId}-lazer`, nome: 'Lazer', cor: '#10B981', tipoMeta: 'percentual', valorMeta: 20, subcategorias: ['Junkie Food', 'Assinaturas', 'Rolês e Passeios', 'Datas especiais', 'Presentes', 'Diversos Lazer'] },
-                    { id: `cat-${userId}-educacao`, nome: 'Educação', cor: '#F59E0B', tipoMeta: 'percentual', valorMeta: 20, subcategorias: ['Cursos', 'Livros', 'Workshops', 'Material Escolar', 'Faculdade', 'Idiomas', 'Pós-graduação', 'Diversos Educação'] },
-                    { id: `cat-${userId}-invest`, nome: 'Investimentos', cor: '#EF4444', tipoMeta: 'percentual', valorMeta: 0, subcategorias: ['Investimentos BR', 'Investimentos US', 'Cripto', 'Diversos Investimentos'] },
-                    { id: `cat-${userId}-reserva`, nome: 'Reserva de Emergência', cor: '#EC4899', tipoMeta: 'percentual', valorMeta: 10, subcategorias: ['Fundo de Emergência', 'Fundo de Oportunidade', 'Diversos Reserva'] }
+                    { id: `cat-${userId}-fixas`, nome: 'Despesas Fixas', cor: '#3B82F6', ordem: 0, tipoMeta: 'percentual', valorMeta: 50, subcategorias: ['Moradia', 'Mercado', 'Saúde', 'Carro', 'Transporte', 'Bichos', 'Diversos Fixos'] },
+                    { id: `cat-${userId}-lazer`, nome: 'Lazer', cor: '#10B981', ordem: 1, tipoMeta: 'percentual', valorMeta: 20, subcategorias: ['Junkie Food', 'Assinaturas', 'Rolês e Passeios', 'Datas especiais', 'Presentes', 'Diversos Lazer'] },
+                    { id: `cat-${userId}-educacao`, nome: 'Educação', cor: '#F59E0B', ordem: 2, tipoMeta: 'percentual', valorMeta: 20, subcategorias: ['Cursos', 'Livros', 'Workshops', 'Material Escolar', 'Faculdade', 'Idiomas', 'Pós-graduação', 'Diversos Educação'] },
+                    { id: `cat-${userId}-invest`, nome: 'Investimentos', cor: '#EF4444', ordem: 3, tipoMeta: 'percentual', valorMeta: 0, subcategorias: ['Investimentos BR', 'Investimentos US', 'Cripto', 'Diversos Investimentos'] },
+                    { id: `cat-${userId}-reserva`, nome: 'Reserva de Emergência', cor: '#EC4899', ordem: 4, tipoMeta: 'percentual', valorMeta: 10, subcategorias: ['Fundo de Emergência', 'Fundo de Oportunidade', 'Diversos Reserva'] }
                 ],
             orcamentos: finalOrcamentos,
             cartoes: cartoesRes.rows.map(c => {
@@ -503,10 +522,33 @@ const buscarDadosUsuario = async (userId) => {
             ajustesCaixa
         };
     } catch (err) {
-        console.error('Erro ao buscar dados do usuário:', err);
-        return { receitas: [], despesas: [], categorias: [], orcamentos: [], cartoes: [], viagens: [] };
+        console.error('Erro crítico ao buscar dados do usuário no PostgreSQL (Fail-Closed ativado):', err.message);
+        const dbError = new Error('Banco de dados temporariamente indisponível. Seus dados estão seguros e protegidos contra sobrescrita.');
+        dbError.isDatabaseUnavailable = true;
+        dbError.cause = err;
+        throw dbError;
     } finally {
         client.release();
+    }
+};
+
+const criarSnapshotAutomaticoPg = async (client, userId, motivo = 'pre_delete_guard') => {
+    try {
+        const txRes = await client.query('SELECT * FROM transactions WHERE user_id = $1', [userId]);
+        if (txRes.rows.length === 0) return;
+        const snapId = `snap-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+        await client.query(
+            `INSERT INTO user_data_backups (id, user_id, motivo, dados) VALUES ($1, $2, $3, $4::jsonb)`,
+            [snapId, userId, motivo, JSON.stringify({ transactions: txRes.rows, timestamp: new Date().toISOString() })]
+        );
+        await client.query(
+            `DELETE FROM user_data_backups WHERE user_id = $1 AND id NOT IN (
+                SELECT id FROM user_data_backups WHERE user_id = $1 ORDER BY created_at DESC LIMIT 10
+            )`,
+            [userId]
+        );
+    } catch (snapErr) {
+        console.warn('Aviso ao criar snapshot automático no Postgres:', snapErr.message);
     }
 };
 
@@ -515,6 +557,50 @@ const salvarDadosUsuario = async (userId, dados) => {
     const client = await pool.connect();
     try {
         await client.query('BEGIN');
+
+        // =========================================================================
+        // 0. PROTEÇÃO CONTRA PERDA ACIDENTAL DE DADOS (ANTI-WIPE & SNAPSHOT)
+        // =========================================================================
+        const existingCountsRes = await client.query(
+            'SELECT tipo, COUNT(*)::int AS cnt FROM transactions WHERE user_id = $1 GROUP BY tipo',
+            [userId]
+        );
+        const existingCounts = { receita: 0, despesa: 0, transferencia: 0 };
+        existingCountsRes.rows.forEach(r => {
+            existingCounts[r.tipo] = r.cnt;
+        });
+        const confirmMassDelete = Boolean(dados.confirmMassDelete);
+
+        if (Array.isArray(dados.despesas)) {
+            const incomingDespCount = dados.despesas.length;
+            if (existingCounts.despesa >= 5 && incomingDespCount <= 1 && !confirmMassDelete) {
+                const blockErr = new Error(
+                    `Proteção de Dados Ativada: tentativa de substituir ${existingCounts.despesa} despesas por ${incomingDespCount} bloqueada para evitar perda acidental.`
+                );
+                blockErr.isDataProtectionBlock = true;
+                throw blockErr;
+            }
+        }
+
+        if (Array.isArray(dados.receitas)) {
+            const incomingRecCount = dados.receitas.length;
+            if (existingCounts.receita >= 3 && incomingRecCount === 0 && !confirmMassDelete) {
+                const blockErr = new Error(
+                    `Proteção de Dados Ativada: tentativa de remover todas as ${existingCounts.receita} receitas bloqueada para evitar perda acidental.`
+                );
+                blockErr.isDataProtectionBlock = true;
+                throw blockErr;
+            }
+        }
+
+        const isDeletingItems =
+            (Array.isArray(dados.despesas) && dados.despesas.length < existingCounts.despesa) ||
+            (Array.isArray(dados.receitas) && dados.receitas.length < existingCounts.receita) ||
+            confirmMassDelete;
+
+        if (isDeletingItems) {
+            await criarSnapshotAutomaticoPg(client, userId, confirmMassDelete ? 'bulk_delete_or_restore' : 'item_delete');
+        }
 
         // =========================================================================
         // 1. TRANSAÇÕES (RECEITAS E DESPESAS) - BATCH UPSERT
@@ -680,10 +766,12 @@ const salvarDadosUsuario = async (userId, dados) => {
                 await client.query('DELETE FROM categories WHERE user_id = $1', [userId]);
             }
 
-            for (const c of dados.categorias) {
+            for (let idx = 0; idx < dados.categorias.length; idx++) {
+                const c = dados.categorias[idx];
+                const ordemFinal = c.ordem !== undefined && c.ordem !== null ? parseInt(c.ordem, 10) : idx;
                 await client.query(`
-                    INSERT INTO categories (id, user_id, nome, tipo, subcategorias, cor, icone, is_custom, tipo_meta, valor_meta, metas_subcategorias)
-                    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+                    INSERT INTO categories (id, user_id, nome, tipo, subcategorias, cor, icone, is_custom, tipo_meta, valor_meta, metas_subcategorias, ordem)
+                    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
                     ON CONFLICT (id) DO UPDATE SET
                         nome = EXCLUDED.nome,
                         tipo = EXCLUDED.tipo,
@@ -692,7 +780,8 @@ const salvarDadosUsuario = async (userId, dados) => {
                         icone = EXCLUDED.icone,
                         tipo_meta = EXCLUDED.tipo_meta,
                         valor_meta = EXCLUDED.valor_meta,
-                        metas_subcategorias = EXCLUDED.metas_subcategorias
+                        metas_subcategorias = EXCLUDED.metas_subcategorias,
+                        ordem = EXCLUDED.ordem
                 `, [
                     c.id,
                     userId,
@@ -704,7 +793,8 @@ const salvarDadosUsuario = async (userId, dados) => {
                     true,
                     c.tipoMeta || null,
                     c.valorMeta !== undefined && c.valorMeta !== null && c.valorMeta !== '' ? parseFloat(c.valorMeta) : null,
-                    JSON.stringify(c.metasSubcategorias || {})
+                    JSON.stringify(c.metasSubcategorias || {}),
+                    isNaN(ordemFinal) ? idx : ordemFinal
                 ]);
             }
         }
@@ -915,20 +1005,39 @@ const salvarDadosUsuario = async (userId, dados) => {
         await client.query('COMMIT');
 
         // =========================================================================
-        // 5. BACKUP LOCAL AUTOMÁTICO EM JSON
+        // 5. BACKUP LOCAL AUTOMÁTICO EM JSON (MERGE SEGURO SEM APAGAR CHAVES OMITIDAS)
         // =========================================================================
         if (!process.env.VERCEL && process.env.NODE_ENV !== 'production') try {
             const fs = require('fs');
             const path = require('path');
             const dataDir = path.join(__dirname, '..', 'data');
             
-            // Garantir que a pasta data existe
             if (!fs.existsSync(dataDir)) {
                 fs.mkdirSync(dataDir, { recursive: true });
             }
 
             const backupFilePath = path.join(dataDir, `USER_DATA_${userId}.json`);
-            fs.writeFileSync(backupFilePath, JSON.stringify(dados, null, 2), 'utf8');
+            let existingLocal = {};
+            if (fs.existsSync(backupFilePath)) {
+                try {
+                    existingLocal = JSON.parse(fs.readFileSync(backupFilePath, 'utf8')) || {};
+                } catch (_) {
+                    existingLocal = {};
+                }
+            }
+            const mergedBackup = {
+                ...existingLocal,
+                ...(Array.isArray(dados.receitas) ? { receitas: dados.receitas } : {}),
+                ...(Array.isArray(dados.despesas) ? { despesas: dados.despesas } : {}),
+                ...(Array.isArray(dados.categorias) ? { categorias: dados.categorias } : {}),
+                ...(Array.isArray(dados.orcamentos) ? { orcamentos: dados.orcamentos } : {}),
+                ...(Array.isArray(dados.cartoes) ? { cartoes: dados.cartoes } : {}),
+                ...(Array.isArray(dados.viagens) ? { viagens: dados.viagens } : {}),
+                ...(Array.isArray(dados.transferencias) ? { transferencias: dados.transferencias } : {}),
+                ...(dados.ajustesCaixa ? { ajustesCaixa: { ...(existingLocal.ajustesCaixa || {}), ...dados.ajustesCaixa } } : {}),
+                _lastSyncedAt: new Date().toISOString()
+            };
+            fs.writeFileSync(backupFilePath, JSON.stringify(mergedBackup, null, 2), 'utf8');
             console.log(`💾 Cópia de segurança JSON salva automaticamente para o usuário: ${userId}`);
         } catch (backupError) {
             console.error('⚠️ Falha ao salvar cópia de segurança JSON:', backupError);
@@ -1269,7 +1378,135 @@ const listarAuditoria = async (limite = 200) => {
     }
 };
 
+const pingDB = async () => {
+    await inicializarDB();
+    const res = await pool.query('SELECT 1 AS ok, NOW() AS server_time');
+    return { ok: res.rows[0]?.ok === 1, timestamp: res.rows[0]?.server_time };
+};
+
+const listarBackupsUsuario = async (userId) => {
+    await inicializarDB();
+    try {
+        const res = await pool.query(
+            'SELECT id, motivo, created_at, jsonb_array_length(COALESCE(dados->\'transactions\', \'[]\'::jsonb)) AS total_transacoes FROM user_data_backups WHERE user_id = $1 ORDER BY created_at DESC LIMIT 10',
+            [userId]
+        );
+        return res.rows.map(r => ({
+            id: r.id,
+            motivo: r.motivo,
+            totalTransacoes: r.total_transacoes || 0,
+            data: new Date(r.created_at).toISOString()
+        }));
+    } catch (err) {
+        console.error('Erro ao listar backups do usuário:', err.message);
+        return [];
+    }
+};
+
+const criarBackupManualUsuario = async (userId, motivo = 'manual_user_snapshot') => {
+    await inicializarDB();
+    const client = await pool.connect();
+    try {
+        await criarSnapshotAutomaticoPg(client, userId, motivo);
+        return true;
+    } finally {
+        client.release();
+    }
+};
+
+const restaurarBackupUsuario = async (userId, backupId) => {
+    await inicializarDB();
+    const client = await pool.connect();
+    try {
+        await client.query('BEGIN');
+        const res = await client.query(
+            'SELECT id, dados FROM user_data_backups WHERE id = $1 AND user_id = $2',
+            [backupId, userId]
+        );
+        if (res.rows.length === 0) {
+            throw new Error('Ponto de restauração não encontrado para este usuário.');
+        }
+
+        const snapshotDados = res.rows[0].dados || {};
+        const txRows = Array.isArray(snapshotDados.transactions) ? snapshotDados.transactions : [];
+        if (txRows.length === 0) {
+            throw new Error('Este snapshot não contém transações para restaurar.');
+        }
+
+        // Salva um snapshot preventivo do estado atual antes de restaurar
+        await criarSnapshotAutomaticoPg(client, userId, 'pre_restore_safety_guard');
+
+        // Restaura as transações do usuário
+        await client.query('DELETE FROM transactions WHERE user_id = $1', [userId]);
+
+        for (const t of txRows) {
+            await client.query(
+                `INSERT INTO transactions (
+                    id, user_id, descricao, valor, data, data_compra, data_vencimento, categoria, subcategoria,
+                    tipo, status, status_pagamento, parcelado, parcelas_total,
+                    parcela_atual, observacao, cartao, cartao_id, mes_fatura, somar_no_orcamento, competencia_mes
+                ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21)
+                ON CONFLICT (id) DO UPDATE SET
+                    descricao = EXCLUDED.descricao,
+                    valor = EXCLUDED.valor,
+                    data = EXCLUDED.data,
+                    data_compra = EXCLUDED.data_compra,
+                    data_vencimento = EXCLUDED.data_vencimento,
+                    categoria = EXCLUDED.categoria,
+                    subcategoria = EXCLUDED.subcategoria,
+                    tipo = EXCLUDED.tipo,
+                    status = EXCLUDED.status,
+                    status_pagamento = EXCLUDED.status_pagamento,
+                    parcelado = EXCLUDED.parcelado,
+                    parcelas_total = EXCLUDED.parcelas_total,
+                    parcela_atual = EXCLUDED.parcela_atual,
+                    observacao = EXCLUDED.observacao,
+                    cartao = EXCLUDED.cartao,
+                    cartao_id = EXCLUDED.cartao_id,
+                    mes_fatura = EXCLUDED.mes_fatura,
+                    somar_no_orcamento = EXCLUDED.somar_no_orcamento,
+                    competencia_mes = EXCLUDED.competencia_mes`,
+                [
+                    t.id,
+                    userId,
+                    t.descricao,
+                    t.valor,
+                    t.data,
+                    t.data_compra || null,
+                    t.data_vencimento || null,
+                    t.categoria,
+                    t.subcategoria || null,
+                    t.tipo,
+                    t.status || null,
+                    t.status_pagamento || null,
+                    Boolean(t.parcelado),
+                    t.parcelas_total || null,
+                    t.parcela_atual || null,
+                    t.observacao || null,
+                    t.cartao || null,
+                    t.cartao_id || null,
+                    t.mes_fatura || null,
+                    t.somar_no_orcamento !== false,
+                    t.competencia_mes || null
+                ]
+            );
+        }
+
+        await client.query('COMMIT');
+        return { restoredCount: txRows.length };
+    } catch (err) {
+        try { await client.query('ROLLBACK'); } catch (_) {}
+        throw err;
+    } finally {
+        client.release();
+    }
+};
+
 module.exports = {
+    pingDB,
+    listarBackupsUsuario,
+    criarBackupManualUsuario,
+    restaurarBackupUsuario,
     registrarConsentimento,
     listarConsentimentos,
     registrarAuditoria,

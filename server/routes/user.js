@@ -39,6 +39,9 @@ router.get('/lgpd/meus-dados', verificarToken, lgpdController.exportarMeusDados)
 
 router.get('/dados', verificarToken, userController.obterDados);
 router.post('/dados', verificarToken, userController.salvarDados);
+router.get('/backups', verificarToken, userController.listarBackups);
+router.post('/backups', verificarToken, userController.criarBackupManual);
+router.post('/backups/:id/restaurar', verificarToken, userController.restaurarBackup);
 
 // Rotas incrementais para transações individuais (Performance com Supabase / Optimistic UI)
 router.post('/transactions', verificarToken, userController.adicionarTransacao);

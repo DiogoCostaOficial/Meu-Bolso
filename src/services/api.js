@@ -12,13 +12,45 @@ const api = axios.create({
   },
 });
 
-// Interceptor para adicionar o token JWT em todas as requisições
+const getSafeCacheKey = () => {
+  try {
+    const u = JSON.parse(localStorage.getItem('usuario') || 'null');
+    const uid = u?.id || u?.email || 'default';
+    return `MEU_BOLSO_SAFE_CACHE_${uid}`;
+  } catch (_) {
+    return 'MEU_BOLSO_SAFE_CACHE_default';
+  }
+};
+
+// Estado de proteção contra sobrescrita quando o servidor/DB estiver offline
+if (typeof window !== 'undefined' && window.__MEU_BOLSO_WRITE_LOCK === undefined) {
+  window.__MEU_BOLSO_WRITE_LOCK = false;
+}
+
+// Interceptor para adicionar o token JWT e bloquear escritas destrutivas durante falha de conexão
 api.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem('token');
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
+
+    const isBulkSave =
+      config.method === 'post' &&
+      typeof config.url === 'string' &&
+      config.url.includes('/user/dados');
+
+    if (isBulkSave && typeof window !== 'undefined' && window.__MEU_BOLSO_WRITE_LOCK) {
+      const body = typeof config.data === 'string' ? JSON.parse(config.data || '{}') : (config.data || {});
+      if (!body.confirmMassDelete) {
+        const lockError = new Error(
+          'Proteção de Dados Ativa: servidor em sincronização. Seus dados estão protegidos contra sobrescrita.'
+        );
+        lockError.code = 'WRITE_LOCK_ACTIVE';
+        return Promise.reject(lockError);
+      }
+    }
+
     return config;
   },
   (error) => {
@@ -26,21 +58,82 @@ api.interceptors.request.use(
   }
 );
 
-// Interceptor para lidar com erros 401 (Não autorizado)
+// Interceptor para lidar com erros 401 e proteger leitura de /user/dados com cache seguro
 api.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    try {
+      const isUserDadosGet =
+        response.config?.method === 'get' &&
+        typeof response.config?.url === 'string' &&
+        response.config.url.includes('/user/dados');
+
+      if (isUserDadosGet && response.data && (response.data.sucesso || response.data.success)) {
+        if (typeof window !== 'undefined') {
+          window.__MEU_BOLSO_WRITE_LOCK = false;
+        }
+        const payload = response.data.dados || response.data.data;
+        if (payload && typeof payload === 'object') {
+          localStorage.setItem(
+            getSafeCacheKey(),
+            JSON.stringify({
+              timestamp: new Date().toISOString(),
+              dados: payload
+            })
+          );
+        }
+      }
+    } catch (_) {
+      // ignore storage quota errors
+    }
+    return response;
+  },
   (error) => {
     if (error.response && error.response.status === 401) {
       console.warn('Sessão expirada ou token inválido. Redirecionando para login...');
       localStorage.removeItem('token');
       localStorage.removeItem('usuario');
 
-      // Evita redirecionamento se já estiver na página de login ou cadastro
       const path = window.location.pathname;
       if (!path.includes('/login') && !path.includes('/cadastro')) {
         window.location.href = '/login';
       }
+      return Promise.reject(error);
     }
+
+    // Fail-Safe em GET /user/dados: ativa bloqueio de escrita e retorna último snapshot íntegro do usuário
+    const isUserDadosGet =
+      error.config?.method === 'get' &&
+      typeof error.config?.url === 'string' &&
+      error.config.url.includes('/user/dados');
+
+    if (isUserDadosGet) {
+      if (typeof window !== 'undefined') {
+        window.__MEU_BOLSO_WRITE_LOCK = true;
+      }
+      try {
+        const cachedRaw = localStorage.getItem(getSafeCacheKey());
+        if (cachedRaw) {
+          const cached = JSON.parse(cachedRaw);
+          if (cached && cached.dados) {
+            console.warn('🛡️ [Proteção de Dados] Usando snapshot seguro em modo somente-leitura até reconexão do banco.');
+            return Promise.resolve({
+              status: 200,
+              data: {
+                success: true,
+                sucesso: true,
+                fromSafeCache: true,
+                cachedAt: cached.timestamp,
+                data: cached.dados,
+                dados: cached.dados
+              }
+            });
+          }
+        }
+      } catch (_) {
+        // ignore cache parse error
+      }
+    }
+
     return Promise.reject(error);
   }
 );

@@ -214,7 +214,8 @@ const Despesas = () => {
     try {
       const response = await api.get('/user/dados');
       if (response.data && response.data.dados && Array.isArray(response.data.dados.categorias) && response.data.dados.categorias.length > 0) {
-        let categoriasUnicas = removeDuplicates(response.data.dados.categorias, 'nome');
+        const ordenadas = [...response.data.dados.categorias].sort((a, b) => (a.ordem ?? 9999) - (b.ordem ?? 9999));
+        let categoriasUnicas = removeDuplicates(ordenadas, 'nome');
         const temViagens = categoriasUnicas.some(c => (c.nome || '').toLowerCase() === 'viagens');
         if (!temViagens) {
           const catViagens = categoriasDefault.find(c => c.nome === 'Viagens');
@@ -279,11 +280,15 @@ const Despesas = () => {
     }
   };
 
-  const salvarDespesas = async (novasDespesas) => {
+  const salvarDespesas = async (novasDespesas, options = {}) => {
     try {
       // OTIMIZAÇÃO: Enviar apenas as despesas para atualização parcial
+      const payload = { despesas: novasDespesas };
+      if (options.confirmMassDelete || (Array.isArray(novasDespesas) && novasDespesas.length <= 1)) {
+        payload.confirmMassDelete = Boolean(options.confirmMassDelete);
+      }
 
-      await api.post('/user/dados', { despesas: novasDespesas });
+      await api.post('/user/dados', payload);
 
       setDespesas(novasDespesas);
       console.log('✅ Despesas salvas com sucesso');
@@ -1842,7 +1847,7 @@ const Despesas = () => {
                 onClick={() => {
                   if (window.confirm(`Deseja realmente excluir as ${selectedDespesas.length} despesas selecionadas?`)) {
                     const novasDespesas = despesas.filter(d => !selectedDespesas.includes(d.id));
-                    saveImmediately(novasDespesas);
+                    salvarDespesas(novasDespesas, { confirmMassDelete: true }).catch(err => console.error(err));
                     setSelectedDespesas([]);
                     alert(`${selectedDespesas.length} despesas excluídas com sucesso!`);
                   }
@@ -2000,6 +2005,20 @@ const Despesas = () => {
                 <p className="text-gray-400 text-sm mt-2">
                   Adicione uma nova despesa ou ajuste os filtros
                 </p>
+                {despesas.length > 0 && (
+                  <div className="mt-5 inline-flex flex-col items-center gap-2.5 p-4 rounded-xl bg-amber-500/10 border border-amber-500/40 text-amber-800 dark:text-amber-200 max-w-md mx-auto">
+                    <p className="text-sm font-semibold">
+                      Você possui {despesas.length} despesa(s) salva(s) em outros meses/filtros.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={limparFiltros}
+                      className="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs shadow transition cursor-pointer"
+                    >
+                      Exibir Todas as {despesas.length} Despesas (Limpar Filtros)
+                    </button>
+                  </div>
+                )}
               </div>
             ) : (
               <div className="overflow-x-auto">

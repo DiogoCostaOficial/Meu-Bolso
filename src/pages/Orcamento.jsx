@@ -12,8 +12,9 @@ import {
   DollarSign, TrendingUp, Target, AlertCircle,
   Save, RefreshCw, PieChart as PieIcon, Calculator,
   CheckCircle, XCircle, GraduationCap, Copy, Calendar, Percent, X, Check, ArrowLeft,
-  ChevronDown, ChevronUp, Plus, Layers, Trash2, Sparkles, ArrowUpRight
+  ChevronDown, ChevronUp, Plus, Layers, Trash2, Sparkles, ArrowUpRight, GripVertical
 } from 'lucide-react';
+import { toast } from 'sonner';
 import api from '../services/api';
 import { removeDuplicates } from '../utils/arrayUtils';
 
@@ -105,6 +106,9 @@ const Orcamento = () => {
   // Controle de expansão de subcategorias por categoria
   const [categoriasExpandidas, setCategoriasExpandidas] = useState({});
   const [novaSubInline, setNovaSubInline] = useState({});
+  const [draggedCatIdx, setDraggedCatIdx] = useState(null);
+  const [dragOverCatIdx, setDragOverCatIdx] = useState(null);
+  const [draggedSubInfo, setDraggedSubInfo] = useState(null); // { catIndex, subIndex }
 
   // Modal de Nova Categoria direto no Orçamento
   const [modalNovaCategoria, setModalNovaCategoria] = useState(false);
@@ -261,17 +265,28 @@ const Orcamento = () => {
             return !nomesNoOrcamento.has(n);
           });
 
+          const mapaOrdemUsuario = {};
+          categoriasDoUsuario.forEach((cu, idx) => {
+            const chave = String(cu.nome || '').trim().toLowerCase();
+            mapaOrdemUsuario[chave] = cu.ordem !== undefined && cu.ordem !== null ? Number(cu.ordem) : idx;
+          });
+
           const listaCombinada = [
             ...removeDuplicates(categoriasDoOrcamento, 'nome'),
             ...categoriasExtrasUsuario.map(cu => ({
               nome: cu.nome,
               cor: cu.cor || '#3B82F6',
+              ordem: cu.ordem,
               tipoMeta: cu.tipoMeta || 'percentual',
               valorPlanejado: cu.tipoMeta === 'valor' ? (parseFloat(cu.valorMeta) || 0) : (real > 0 ? (real * (parseFloat(cu.valorMeta) || 0)) / 100 : 0),
               percentual: cu.tipoMeta === 'percentual' ? (parseFloat(cu.valorMeta) || 0) : (real > 0 ? parseFloat((((parseFloat(cu.valorMeta) || 0) / real) * 100).toFixed(2)) : 0),
               metasSubcategorias: cu.metasSubcategorias || {}
             }))
-          ];
+          ].sort((a, b) => {
+            const oa = mapaOrdemUsuario[String(a.nome || '').trim().toLowerCase()] ?? (a.ordem ?? 9999);
+            const ob = mapaOrdemUsuario[String(b.nome || '').trim().toLowerCase()] ?? (b.ordem ?? 9999);
+            return oa - ob;
+          });
 
           const somaPlanejado = listaCombinada.reduce((acc, c) => acc + (parseFloat(c.valorPlanejado) || 0), 0);
           const usarPadrao50202010 = somaPlanejado === 0 && ehDistribuicaoLegadaOuZerada(listaCombinada);
@@ -689,22 +704,106 @@ const Orcamento = () => {
     });
   };
 
-  const sincronizarCadastroCategorias = async (listaCategoriasOrcamento) => {
+  const sincronizarCadastroCategorias = async (listaCategoriasOrcamento, sincronizarOrcamentoMes = false) => {
     try {
-      const categoriasParaSalvar = listaCategoriasOrcamento.map(c => ({
+      const categoriasParaSalvar = listaCategoriasOrcamento.map((c, idx) => ({
         id: c.id || `cat-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
         nome: c.nome,
         cor: c.cor || '#3B82F6',
+        ordem: idx,
         tipoMeta: c.tipoMeta || 'percentual',
         valorMeta: c.tipoMeta === 'valor' ? (parseFloat(c.valorPlanejado) || 0) : (parseFloat(c.percentual) || 0),
         subcategorias: Array.isArray(c.subcategorias) ? c.subcategorias : [],
         metasSubcategorias: c.metasSubcategorias || {}
       }));
       setCategoriasCadastro(categoriasParaSalvar);
-      await api.post('/user/dados', { categorias: categoriasParaSalvar });
+
+      const payload = { categorias: categoriasParaSalvar };
+      if (sincronizarOrcamentoMes) {
+        payload.orcamentos = [{
+          mes: mesSelecionado,
+          rendaPrevista,
+          dividas,
+          rendaReal,
+          categorias: listaCategoriasOrcamento.map((c, idx) => ({
+            ...c,
+            ordem: idx,
+            tipoMeta: c.tipoMeta || 'percentual',
+            valorPlanejado: calcularValorCategoria(c),
+            percentual: c.percentual || 0,
+            subcategorias: c.subcategorias || [],
+            metasSubcategorias: c.metasSubcategorias || {}
+          }))
+        }];
+      }
+      await api.post('/user/dados', payload);
     } catch (err) {
       console.error('Erro ao sincronizar cadastro de categorias:', err);
     }
+  };
+
+  // Reordenação de Categorias Principais (Drag & Drop + Botões ↑/↓)
+  const reordenarCategorias = async (fromIndex, toIndex) => {
+    if (fromIndex === null || toIndex === null || fromIndex === toIndex) return;
+    if (fromIndex < 0 || toIndex < 0 || fromIndex >= categorias.length || toIndex >= categorias.length) return;
+
+    const novasCategorias = [...categorias];
+    const [movida] = novasCategorias.splice(fromIndex, 1);
+    novasCategorias.splice(toIndex, 0, movida);
+    const comOrdem = novasCategorias.map((c, idx) => ({ ...c, ordem: idx }));
+    setCategorias(comOrdem);
+    await sincronizarCadastroCategorias(comOrdem, true);
+    toast.success(`Ordem atualizada: "${movida.nome}" movida para a ${toIndex + 1}ª posição (sincronizado com Relatórios).`);
+  };
+
+  const moverCategoriaPosicao = (index, direction) => {
+    const targetIndex = index + direction;
+    if (targetIndex < 0 || targetIndex >= categorias.length) return;
+    reordenarCategorias(index, targetIndex);
+  };
+
+  const handleCategoryDragStart = (e, index) => {
+    setDraggedCatIdx(index);
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', String(index));
+  };
+
+  const handleCategoryDragOver = (e, index) => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    if (dragOverCatIdx !== index) {
+      setDragOverCatIdx(index);
+    }
+  };
+
+  const handleCategoryDrop = (e, targetIndex) => {
+    e.preventDefault();
+    const sourceIndex = draggedCatIdx !== null ? draggedCatIdx : parseInt(e.dataTransfer.getData('text/plain'), 10);
+    setDraggedCatIdx(null);
+    setDragOverCatIdx(null);
+    if (!isNaN(sourceIndex) && sourceIndex !== targetIndex) {
+      reordenarCategorias(sourceIndex, targetIndex);
+    }
+  };
+
+  const handleCategoryDragEnd = () => {
+    setDraggedCatIdx(null);
+    setDragOverCatIdx(null);
+  };
+
+  // Reordenação de Subcategorias dentro de uma Categoria
+  const reordenarSubcategorias = async (catIndex, fromSubIdx, toSubIdx) => {
+    if (fromSubIdx === toSubIdx || fromSubIdx < 0 || toSubIdx < 0) return;
+    const novasCategorias = [...categorias];
+    const cat = { ...novasCategorias[catIndex] };
+    const subs = [...(cat.subcategorias || [])];
+    if (fromSubIdx >= subs.length || toSubIdx >= subs.length) return;
+    const [subMovida] = subs.splice(fromSubIdx, 1);
+    subs.splice(toSubIdx, 0, subMovida);
+    cat.subcategorias = subs;
+    novasCategorias[catIndex] = cat;
+    setCategorias(novasCategorias);
+    await sincronizarCadastroCategorias(novasCategorias, true);
   };
 
   const totalPercentual = categorias.reduce((acc, cat) => acc + (parseFloat(cat.percentual) || 0), 0);
@@ -741,8 +840,9 @@ const Orcamento = () => {
         rendaPrevista,
         dividas,
         rendaReal,
-        categorias: categorias.map(c => ({
+        categorias: categorias.map((c, idx) => ({
           ...c,
+          ordem: idx,
           tipoMeta: c.tipoMeta || 'percentual',
           valorPlanejado: calcularValorCategoria(c),
           percentual: c.percentual || 0,
@@ -751,10 +851,11 @@ const Orcamento = () => {
         }))
       };
 
-      const categoriasAtualizadas = categorias.map(c => ({
+      const categoriasAtualizadas = categorias.map((c, idx) => ({
         id: c.id || `cat-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
         nome: c.nome,
         cor: c.cor || '#3B82F6',
+        ordem: idx,
         tipoMeta: c.tipoMeta || 'percentual',
         valorMeta: c.tipoMeta === 'valor' ? calcularValorCategoria(c) : (parseFloat(c.percentual) || 0),
         subcategorias: Array.isArray(c.subcategorias) ? c.subcategorias : [],
@@ -1268,7 +1369,7 @@ const Orcamento = () => {
             <div>
               <h2 className="text-xl font-bold text-custom-main">Metas por Categoria e Subcategoria</h2>
               <p className="text-xs text-gray-500 dark:text-slate-400">
-                Clique em qualquer categoria para expandir suas subcategorias e distribuir a meta (em R$ ou % até 100% da categoria)
+                Arraste qualquer categoria pelo ícone <GripVertical className="w-3.5 h-3.5 inline text-custom-gold" /> (ou use as setas ↑↓) para escolher a ordem de exibição no Orçamento e nos Relatórios
               </p>
             </div>
           </div>
@@ -1427,11 +1528,48 @@ const Orcamento = () => {
 
                 return (
                   <React.Fragment key={categoria.nome || index}>
-                    <tr className={`border-b border-gray-100 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-800/50 transition ${
-                      resumoSub.ultrapassou ? 'bg-red-50/40 dark:bg-red-950/20' : ''
-                    }`}>
+                    <tr
+                      draggable
+                      onDragStart={(e) => handleCategoryDragStart(e, index)}
+                      onDragOver={(e) => handleCategoryDragOver(e, index)}
+                      onDrop={(e) => handleCategoryDrop(e, index)}
+                      onDragEnd={handleCategoryDragEnd}
+                      className={`border-b border-gray-100 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-800/50 transition ${
+                        resumoSub.ultrapassou ? 'bg-red-50/40 dark:bg-red-950/20' : ''
+                      } ${draggedCatIdx === index ? 'opacity-50 bg-amber-500/10' : ''} ${
+                        dragOverCatIdx === index && draggedCatIdx !== index
+                          ? 'ring-2 ring-amber-400 bg-amber-500/10'
+                          : ''
+                      }`}
+                    >
                       <td className="px-4 py-4">
-                        <div className="flex items-center gap-2.5">
+                        <div className="flex items-center gap-2">
+                          <div
+                            className="cursor-grab active:cursor-grabbing p-1 text-gray-400 hover:text-amber-400 transition flex items-center"
+                            title="Clique e arraste para mudar a posição desta categoria"
+                          >
+                            <GripVertical className="w-4 h-4" />
+                          </div>
+                          <div className="flex flex-col gap-0.5 mr-0.5">
+                            <button
+                              type="button"
+                              disabled={index === 0}
+                              onClick={() => moverCategoriaPosicao(index, -1)}
+                              className="p-0.5 rounded hover:bg-gray-200 dark:hover:bg-slate-700 text-gray-400 hover:text-amber-400 disabled:opacity-25 disabled:pointer-events-none transition"
+                              title="Mover categoria para cima"
+                            >
+                              <ChevronUp className="w-3 h-3" />
+                            </button>
+                            <button
+                              type="button"
+                              disabled={index === categorias.length - 1}
+                              onClick={() => moverCategoriaPosicao(index, 1)}
+                              className="p-0.5 rounded hover:bg-gray-200 dark:hover:bg-slate-700 text-gray-400 hover:text-amber-400 disabled:opacity-25 disabled:pointer-events-none transition"
+                              title="Mover categoria para baixo"
+                            >
+                              <ChevronDown className="w-3 h-3" />
+                            </button>
+                          </div>
                           <button
                             type="button"
                             onClick={() => toggleExpandirCategoria(categoria.nome)}
@@ -1588,16 +1726,39 @@ const Orcamento = () => {
                               </p>
                             ) : (
                               <div className="divide-y divide-gray-200/70 dark:divide-slate-700/70 bg-white dark:bg-slate-900 rounded-xl border border-gray-200 dark:border-slate-700 overflow-hidden">
-                                {(categoria.subcategorias || []).map((subNome) => {
+                                {(categoria.subcategorias || []).map((subNome, subIdx) => {
                                   const subDados = calcularDadosSubcategoria(categoria, subNome);
                                   const isSubValor = subDados.tipoMeta === 'valor';
 
                                   return (
                                     <div
                                       key={subNome}
+                                      draggable
+                                      onDragStart={(e) => {
+                                        e.stopPropagation();
+                                        setDraggedSubInfo({ catIndex: index, subIndex: subIdx });
+                                      }}
+                                      onDragOver={(e) => {
+                                        e.preventDefault();
+                                        e.stopPropagation();
+                                      }}
+                                      onDrop={(e) => {
+                                        e.preventDefault();
+                                        e.stopPropagation();
+                                        if (draggedSubInfo && draggedSubInfo.catIndex === index && draggedSubInfo.subIndex !== subIdx) {
+                                          reordenarSubcategorias(index, draggedSubInfo.subIndex, subIdx);
+                                        }
+                                        setDraggedSubInfo(null);
+                                      }}
                                       className="grid grid-cols-12 items-center px-4 py-2.5 text-xs hover:bg-gray-50 dark:hover:bg-slate-800/60 transition"
                                     >
                                       <div className="col-span-4 flex items-center gap-2 font-semibold text-gray-800 dark:text-slate-200">
+                                        <span
+                                          className="cursor-grab active:cursor-grabbing text-gray-400 hover:text-amber-400"
+                                          title="Arraste para reordenar esta subcategoria"
+                                        >
+                                          <GripVertical className="w-3.5 h-3.5" />
+                                        </span>
                                         <span className="w-2 h-2 rounded-full" style={{ backgroundColor: categoria.cor }} />
                                         <span>{subNome}</span>
                                         <button
@@ -1782,11 +1943,41 @@ const Orcamento = () => {
             return (
               <div
                 key={categoria.nome || index}
-                className="bg-gray-50 dark:bg-slate-800 rounded-xl border-l-4 p-4 space-y-3"
+                draggable
+                onDragStart={(e) => handleCategoryDragStart(e, index)}
+                onDragOver={(e) => handleCategoryDragOver(e, index)}
+                onDrop={(e) => handleCategoryDrop(e, index)}
+                onDragEnd={handleCategoryDragEnd}
+                className={`bg-gray-50 dark:bg-slate-800 rounded-xl border-l-4 p-4 space-y-3 transition ${
+                  dragOverCatIdx === index && draggedCatIdx !== index ? 'ring-2 ring-amber-400' : ''
+                }`}
                 style={{ borderLeftColor: categoria.cor }}
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
+                    <span className="cursor-grab active:cursor-grabbing text-gray-400 hover:text-amber-400">
+                      <GripVertical className="w-4 h-4" />
+                    </span>
+                    <div className="flex flex-col gap-0.5">
+                      <button
+                        type="button"
+                        disabled={index === 0}
+                        onClick={() => moverCategoriaPosicao(index, -1)}
+                        className="p-0.5 rounded hover:bg-gray-200 dark:hover:bg-slate-700 text-gray-400 hover:text-amber-400 disabled:opacity-25"
+                        title="Mover para cima"
+                      >
+                        <ChevronUp className="w-3 h-3" />
+                      </button>
+                      <button
+                        type="button"
+                        disabled={index === categorias.length - 1}
+                        onClick={() => moverCategoriaPosicao(index, 1)}
+                        className="p-0.5 rounded hover:bg-gray-200 dark:hover:bg-slate-700 text-gray-400 hover:text-amber-400 disabled:opacity-25"
+                        title="Mover para baixo"
+                      >
+                        <ChevronDown className="w-3 h-3" />
+                      </button>
+                    </div>
                     <div className="w-3 h-3 rounded-full" style={{ backgroundColor: categoria.cor }} />
                     <span className="font-bold text-gray-900 dark:text-white">{categoria.nome}</span>
                   </div>

@@ -804,7 +804,13 @@ const googleLogin = async (req, res) => {
         ultimoAcesso: null
       };
 
-      await db.adicionarUsuario(novoUsuario);
+      const salvo = await db.adicionarUsuario(novoUsuario);
+      if (!salvo) {
+        return res.status(503).json({
+          success: false,
+          message: 'Banco de dados temporariamente indisponível. Tente novamente em instantes.'
+        });
+      }
       await registrarAceite(novoUsuario.id, req);
       usuario = novoUsuario;
     }

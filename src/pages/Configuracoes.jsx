@@ -31,7 +31,10 @@ import {
   Sparkles,
   CheckCircle2,
   Compass,
-  Sliders
+  Sliders,
+  GripVertical,
+  ChevronUp,
+  ChevronDown
 } from 'lucide-react';
 import { removeDuplicates } from '../utils/arrayUtils';
 import PrivacidadeMeusDados from '../components/lgpd/PrivacidadeMeusDados';
@@ -1051,16 +1054,21 @@ const GerenciarCategorias = ({ setLoading, setMessage }) => {
         orcamentosAtuais[idxOrc] = orcMes;
       }
 
+      const categoriasComOrdem = novasCategorias.map((c, idx) => ({
+        ...c,
+        ordem: idx
+      }));
+
       const dadosAtualizados = {
         ...dadosAtuais,
-        categorias: novasCategorias,
+        categorias: categoriasComOrdem,
         orcamentos: orcamentosAtuais
       };
 
       const responseSave = await userService.salvarDados({ dados: dadosAtualizados });
       if (responseSave.success) {
-        setCategorias(novasCategorias);
-        setMessage({ type: 'success', text: 'Categorias, subcategorias e metas sincronizadas com o Orçamento!' });
+        setCategorias(categoriasComOrdem);
+        setMessage({ type: 'success', text: 'Categorias, ordem, subcategorias e metas sincronizadas com o Orçamento e Relatórios!' });
       }
     } catch (error) {
       setMessage({ type: 'error', text: 'Erro ao salvar categorias.' });
@@ -1220,6 +1228,16 @@ const GerenciarCategorias = ({ setLoading, setMessage }) => {
     salvarCategorias(novasCategorias);
   };
 
+  const moverCategoriaConfig = (fromIdx, toIdx) => {
+    if (fromIdx === toIdx || fromIdx < 0 || toIdx < 0 || fromIdx >= categorias.length || toIdx >= categorias.length) return;
+    const novas = [...categorias];
+    const [movida] = novas.splice(fromIdx, 1);
+    novas.splice(toIdx, 0, movida);
+    const comOrdem = novas.map((c, i) => ({ ...c, ordem: i }));
+    setCategorias(comOrdem);
+    salvarCategorias(comOrdem, true);
+  };
+
   if (loadingLocal) {
     return (
       <div className="flex justify-center p-12">
@@ -1271,7 +1289,23 @@ const GerenciarCategorias = ({ setLoading, setMessage }) => {
 
           return (
             <div
-              key={idx}
+              key={cat.nome || idx}
+              draggable
+              onDragStart={(e) => {
+                e.dataTransfer.effectAllowed = 'move';
+                e.dataTransfer.setData('text/plain', String(idx));
+              }}
+              onDragOver={(e) => {
+                e.preventDefault();
+                e.dataTransfer.dropEffect = 'move';
+              }}
+              onDrop={(e) => {
+                e.preventDefault();
+                const fromIdx = parseInt(e.dataTransfer.getData('text/plain'), 10);
+                if (!isNaN(fromIdx) && fromIdx !== idx) {
+                  moverCategoriaConfig(fromIdx, idx);
+                }
+              }}
               className={`bg-custom-card border rounded-2xl p-4 transition-all flex flex-col justify-between h-[430px] shadow-custom ${
                 resumoSub.ultrapassou
                   ? 'border-red-500/80 ring-1 ring-red-500/30'
@@ -1281,7 +1315,13 @@ const GerenciarCategorias = ({ setLoading, setMessage }) => {
               <div>
                 {/* Header do Card */}
                 <div className="flex items-center justify-between gap-2 mb-2 pb-2 border-b border-custom-color/60">
-                  <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span
+                      className="cursor-grab active:cursor-grabbing text-custom-main opacity-50 hover:opacity-100 hover:text-amber-400"
+                      title="Arraste para reordenar esta categoria"
+                    >
+                      <GripVertical className="w-4 h-4" />
+                    </span>
                     <div
                       className="w-3.5 h-3.5 rounded-full flex-shrink-0 shadow-xs ring-2 ring-gray-800"
                       style={{ backgroundColor: cat.cor || '#eab308' }}
@@ -1292,6 +1332,24 @@ const GerenciarCategorias = ({ setLoading, setMessage }) => {
                   </div>
 
                   <div className="flex items-center gap-1 flex-shrink-0">
+                    <button
+                      type="button"
+                      disabled={idx === 0}
+                      onClick={() => moverCategoriaConfig(idx, idx - 1)}
+                      title="Mover para trás"
+                      className="p-1 text-custom-main opacity-60 hover:text-amber-400 disabled:opacity-20 rounded transition"
+                    >
+                      <ChevronUp className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      disabled={idx === categorias.length - 1}
+                      onClick={() => moverCategoriaConfig(idx, idx + 1)}
+                      title="Mover para frente"
+                      className="p-1 text-custom-main opacity-60 hover:text-amber-400 disabled:opacity-20 rounded transition"
+                    >
+                      <ChevronDown className="w-3.5 h-3.5" />
+                    </button>
                     <button
                       onClick={() => iniciarEdicao(idx)}
                       title="Editar categoria e meta principal"

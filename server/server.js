@@ -65,9 +65,31 @@ const authRoutes = require('./routes/auth');
 const adminRoutes = require('./routes/admin');
 const userRoutes = require('./routes/user');
 const debugRoutes = require('./routes/debug');
+const db = require('./utils/database');
 
 // Configuração de rotas flexível (para funcionar com ou sem rewrite do Vercel)
 const router = express.Router();
+
+// Endpoint Keep-Alive / Health Check para evitar hibernação do Supabase por inatividade
+router.get('/health/keep-alive', async (req, res) => {
+  try {
+    const status = db.pingDB ? await db.pingDB() : { ok: true };
+    res.json({
+      success: true,
+      status: 'ACTIVE_HEALTHY',
+      database: status,
+      timestamp: new Date().toISOString()
+    });
+  } catch (err) {
+    console.error('Erro no health check / keep-alive:', err.message);
+    res.status(503).json({
+      success: false,
+      status: 'DB_UNAVAILABLE',
+      message: 'Banco de dados em recuperação ou temporariamente indisponível'
+    });
+  }
+});
+
 router.use('/auth', authRoutes);
 router.use('/admin', adminRoutes);
 router.use('/user', userRoutes);

@@ -50,6 +50,9 @@ const Backup = () => {
     categorias: []
   });
   const [lastAutoBackup, setLastAutoBackup] = useState(null);
+  const [cloudBackups, setCloudBackups] = useState([]);
+  const [loadingCloudBackups, setLoadingCloudBackups] = useState(false);
+  const [restoringCloudId, setRestoringCloudId] = useState(null);
   const [statusMessage, setStatusMessage] = useState(null);
   const [statusType, setStatusType] = useState('info'); // 'info' | 'success' | 'error'
   const [isExporting, setIsExporting] = useState(false);
@@ -95,8 +98,59 @@ const Backup = () => {
     }
   }, []);
 
+  const carregarBackupsNuvem = useCallback(async () => {
+    try {
+      setLoadingCloudBackups(true);
+      const res = await api.get('/user/backups');
+      const lista = res.data?.dados || res.data?.data || [];
+      setCloudBackups(Array.isArray(lista) ? lista : []);
+    } catch (e) {
+      console.warn('Não foi possível listar snapshots da nuvem:', e);
+    } finally {
+      setLoadingCloudBackups(false);
+    }
+  }, []);
+
+  const criarSnapshotNuvemAgora = async () => {
+    try {
+      setLoadingCloudBackups(true);
+      const res = await api.post('/user/backups');
+      const lista = res.data?.dados || res.data?.data || [];
+      setCloudBackups(Array.isArray(lista) ? lista : []);
+      setStatusMessage('Ponto de segurança salvo na nuvem com sucesso! Seus dados estão protegidos.');
+      setStatusType('success');
+    } catch (e) {
+      setStatusMessage('Erro ao criar ponto de segurança na nuvem: ' + (e.response?.data?.message || e.message));
+      setStatusType('error');
+    } finally {
+      setLoadingCloudBackups(false);
+    }
+  };
+
+  const restaurarSnapshotNuvem = async (snap) => {
+    if (!window.confirm(`Deseja restaurar o ponto de segurança de ${new Date(snap.data).toLocaleString('pt-BR')} (${snap.totalTransacoes} transações)?\n\nO sistema salvará automaticamente um backup do seu estado atual antes de restaurar.`)) {
+      return;
+    }
+    try {
+      setRestoringCloudId(snap.id);
+      setStatusMessage('Restaurando ponto de segurança da nuvem...');
+      setStatusType('info');
+      const res = await api.post(`/user/backups/${snap.id}/restaurar`);
+      await carregarDadosServidor();
+      await carregarBackupsNuvem();
+      setStatusMessage(res.data?.mensagem || 'Ponto de segurança restaurado com sucesso!');
+      setStatusType('success');
+    } catch (e) {
+      setStatusMessage('Erro ao restaurar ponto da nuvem: ' + (e.response?.data?.message || e.message));
+      setStatusType('error');
+    } finally {
+      setRestoringCloudId(null);
+    }
+  };
+
   useEffect(() => {
     carregarDadosServidor();
+    carregarBackupsNuvem();
 
     const saved = localStorage.getItem(BACKUP_AUTO_KEY);
     if (saved) {
@@ -518,7 +572,8 @@ const Backup = () => {
           orcamentos: Array.isArray(orcamentos) ? orcamentos : [],
           cartoes: Array.isArray(cartoes) ? cartoes : [],
           viagens: Array.isArray(viagens) ? viagens : [],
-          categorias: Array.isArray(categorias) ? categorias : []
+          categorias: Array.isArray(categorias) ? categorias : [],
+          confirmMassDelete: true
         };
 
         await api.post('/user/dados', payloadRestauracao);
@@ -832,6 +887,75 @@ const Backup = () => {
           </label>
         </section>
       </div>
+
+      {/* SNAPSHOTS DE SEGURANÇA NA NUVEM (TODOS OS USUÁRIOS - ISOLADOS POR CONTA) */}
+      <section className="bg-custom-card rounded-custom shadow-custom border border-emerald-500/30 p-5 text-custom-main space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 className="text-base font-bold text-custom-main flex items-center gap-2">
+              <Database className="w-5 h-5 text-emerald-500" />
+              Pontos de Segurança na Nuvem (Proteção Automática da Conta)
+            </h3>
+            <p className="text-custom-main opacity-75 text-xs mt-1">
+              O sistema cria automaticamente até 10 pontos de restauração exclusivos e criptografados para a sua conta antes de qualquer exclusão. Você pode restaurar seus dados em 1 clique de qualquer dispositivo.
+            </p>
+          </div>
+          <button
+            onClick={criarSnapshotNuvemAgora}
+            disabled={loadingCloudBackups}
+            className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-semibold rounded-lg shadow-sm transition text-xs whitespace-nowrap cursor-pointer"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${loadingCloudBackups ? 'animate-spin' : ''}`} />
+            Criar Ponto na Nuvem Agora
+          </button>
+        </div>
+
+        {cloudBackups.length === 0 ? (
+          <div className="p-3 rounded-lg bg-black/20 border border-custom-color text-xs text-custom-main opacity-75">
+            {loadingCloudBackups
+              ? 'Carregando pontos de segurança da nuvem...'
+              : 'Nenhum ponto de segurança listado ainda. Clique em "Criar Ponto na Nuvem Agora" para gerar seu primeiro ponto imediato.'}
+          </div>
+        ) : (
+          <div className="space-y-2">
+            {cloudBackups.map((snap) => (
+              <div
+                key={snap.id}
+                className="p-3 rounded-lg bg-black/20 border border-custom-color flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+              >
+                <div className="space-y-0.5">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="text-xs font-bold text-emerald-400">
+                      {new Date(snap.data).toLocaleString('pt-BR')}
+                    </span>
+                    <span className="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-semibold">
+                      {snap.totalTransacoes} transações protegidas
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-custom-main opacity-70">
+                    Origem: {snap.motivo === 'initial_security_restore_snapshot'
+                      ? 'Snapshot Automático de Blindagem do Sistema'
+                      : snap.motivo === 'manual_user_snapshot'
+                      ? 'Criado manualmente pelo usuário'
+                      : snap.motivo === 'pre_restore_safety_guard'
+                      ? 'Backup automático pré-restauração'
+                      : 'Proteção automática antes de alteração/exclusão'}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => restaurarSnapshotNuvem(snap)}
+                  disabled={restoringCloudId === snap.id}
+                  className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 disabled:opacity-50 text-slate-950 font-bold text-xs transition cursor-pointer whitespace-nowrap"
+                >
+                  <RefreshCw className={`w-3.5 h-3.5 ${restoringCloudId === snap.id ? 'animate-spin' : ''}`} />
+                  {restoringCloudId === snap.id ? 'Restaurando...' : 'Restaurar este Ponto'}
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
 
       {/* SNAPSHOT AUTOMÁTICO LOCAL */}
       <section className="bg-custom-card rounded-custom shadow-custom border border-custom-color p-5 text-custom-main flex flex-col sm:flex-row sm:items-center justify-between gap-4">

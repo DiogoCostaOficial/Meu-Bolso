@@ -214,50 +214,94 @@ const CATEGORIAS_INICIAIS_PADRAO = [
 ];
 
 const getUserDataFile = (userId) => path.join(DATA_DIR, `USER_DATA_${userId}.json`);
+const getUserBackupFile = (userId) => path.join(DATA_DIR, `USER_DATA_${userId}.bak.json`);
+
+const parseUserDataPayload = (parsed) => {
+    if (parsed.despesas && Array.isArray(parsed.despesas)) {
+        parsed.despesas = parsed.despesas.map(d => ({
+            ...d,
+            dataLancamento: d.dataLancamento || d.data,
+            data: d.dataVencimento || d.data
+        }));
+    }
+    if (!parsed.viagens) parsed.viagens = [];
+    if (!Array.isArray(parsed.transferencias)) parsed.transferencias = [];
+    if (!parsed.ajustesCaixa || typeof parsed.ajustesCaixa !== 'object') parsed.ajustesCaixa = {};
+    if (!Array.isArray(parsed.categorias) || parsed.categorias.length === 0) {
+        parsed.categorias = CATEGORIAS_INICIAIS_PADRAO.map((c, idx) => ({ ...c, ordem: idx }));
+    } else {
+        parsed.categorias = parsed.categorias
+            .map((c, idx) => ({ ...c, ordem: c.ordem !== undefined && c.ordem !== null ? Number(c.ordem) : idx }))
+            .sort((a, b) => (a.ordem ?? 9999) - (b.ordem ?? 9999));
+    }
+    if (Array.isArray(parsed.orcamentos)) {
+        const orderMap = {};
+        parsed.categorias.forEach((c, idx) => {
+            orderMap[String(c.nome || '').trim().toLowerCase()] = c.ordem !== undefined ? Number(c.ordem) : idx;
+        });
+        parsed.orcamentos = parsed.orcamentos.map(orc => {
+            if (!Array.isArray(orc.categorias)) return orc;
+            return {
+                ...orc,
+                categorias: [...orc.categorias].sort((a, b) => {
+                    const oa = orderMap[String(a.nome || '').trim().toLowerCase()] ?? 9999;
+                    const ob = orderMap[String(b.nome || '').trim().toLowerCase()] ?? 9999;
+                    return oa - ob;
+                })
+            };
+        });
+    }
+    return parsed;
+};
 
 const buscarDadosUsuario = async (userId) => {
+    const filePath = getUserDataFile(userId);
+    const bakPath = getUserBackupFile(userId);
     try {
-        const filePath = getUserDataFile(userId);
         const fileContent = await fs.readFile(filePath, 'utf8');
         const parsed = JSON.parse(fileContent);
-        if (parsed.despesas && Array.isArray(parsed.despesas)) {
-            parsed.despesas = parsed.despesas.map(d => ({
-                ...d,
-                dataLancamento: d.dataLancamento || d.data, // preserve original launch date
-                data: d.dataVencimento || d.data // prioritize due date
-            }));
-        }
-        if (!parsed.viagens) {
-            parsed.viagens = [];
-        }
-        if (!Array.isArray(parsed.transferencias)) {
-            parsed.transferencias = [];
-        }
-        if (!parsed.ajustesCaixa || typeof parsed.ajustesCaixa !== 'object') {
-            parsed.ajustesCaixa = {};
-        }
-        if (!Array.isArray(parsed.categorias) || parsed.categorias.length === 0) {
-            parsed.categorias = CATEGORIAS_INICIAIS_PADRAO.map(c => ({ ...c }));
-        }
-        return parsed;
+        return parseUserDataPayload(parsed);
     } catch (error) {
-        // Return default 50-20-20-0-10 categories if no data found for new user
-        return {
-            receitas: [],
-            despesas: [],
-            categorias: CATEGORIAS_INICIAIS_PADRAO.map(c => ({ ...c })),
-            orcamentos: [],
-            cartoes: [],
-            viagens: [],
-            transferencias: [],
-            ajustesCaixa: {}
-        };
+        if (error.code === 'ENOENT') {
+            // New user with no file yet: try backup file first, otherwise return default structure
+            try {
+                const bakContent = await fs.readFile(bakPath, 'utf8');
+                const restored = JSON.parse(bakContent);
+                await fs.writeFile(filePath, JSON.stringify(restored, null, 2));
+                return parseUserDataPayload(restored);
+            } catch (_) {
+                return {
+                    receitas: [],
+                    despesas: [],
+                    categorias: CATEGORIAS_INICIAIS_PADRAO.map(c => ({ ...c })),
+                    orcamentos: [],
+                    cartoes: [],
+                    viagens: [],
+                    transferencias: [],
+                    ajustesCaixa: {}
+                };
+            }
+        }
+        // If file exists but is corrupted or locked, attempt automatic recovery from .bak.json before failing closed
+        try {
+            const bakContent = await fs.readFile(bakPath, 'utf8');
+            const restored = JSON.parse(bakContent);
+            await fs.writeFile(filePath, JSON.stringify(restored, null, 2));
+            console.warn(`♻️ Arquivo de dados recuperado automaticamente do backup para usuário ${userId}`);
+            return parseUserDataPayload(restored);
+        } catch (_) {
+            const dbError = new Error('Falha ao ler arquivo de dados do usuário. Proteção contra sobrescrita ativada.');
+            dbError.isDatabaseUnavailable = true;
+            throw dbError;
+        }
     }
 };
 
 const salvarDadosUsuario = async (userId, dados) => {
     try {
+        await ensureDataDir();
         const filePath = getUserDataFile(userId);
+        const bakPath = getUserBackupFile(userId);
 
         // Read existing data to merge if needed
         let currentData = {
@@ -270,27 +314,67 @@ const salvarDadosUsuario = async (userId, dados) => {
             transferencias: [],
             ajustesCaixa: {}
         };
+        let hasExistingFile = false;
         try {
             const fileContent = await fs.readFile(filePath, 'utf8');
             currentData = JSON.parse(fileContent);
+            hasExistingFile = true;
         } catch (e) {
-            // New file
+            if (e.code !== 'ENOENT') {
+                // Do not overwrite if existing file couldn't be parsed
+                try {
+                    const bakContent = await fs.readFile(bakPath, 'utf8');
+                    currentData = JSON.parse(bakContent);
+                    hasExistingFile = true;
+                } catch (_) {
+                    const readErr = new Error('Proteção de Dados: não foi possível ler a base atual antes de salvar.');
+                    readErr.isDatabaseUnavailable = true;
+                    throw readErr;
+                }
+            }
+        }
+
+        const existingDespCount = Array.isArray(currentData.despesas) ? currentData.despesas.length : 0;
+        const existingRecCount = Array.isArray(currentData.receitas) ? currentData.receitas.length : 0;
+        const confirmMassDelete = Boolean(dados.confirmMassDelete);
+
+        if (Array.isArray(dados.despesas) && existingDespCount >= 5 && dados.despesas.length <= 1 && !confirmMassDelete) {
+            const blockErr = new Error(
+                `Proteção de Dados Ativada: tentativa de substituir ${existingDespCount} despesas por ${dados.despesas.length} bloqueada para evitar perda acidental.`
+            );
+            blockErr.isDataProtectionBlock = true;
+            throw blockErr;
+        }
+
+        if (Array.isArray(dados.receitas) && existingRecCount >= 3 && dados.receitas.length === 0 && !confirmMassDelete) {
+            const blockErr = new Error(
+                `Proteção de Dados Ativada: tentativa de remover todas as ${existingRecCount} receitas bloqueada para evitar perda acidental.`
+            );
+            blockErr.isDataProtectionBlock = true;
+            throw blockErr;
+        }
+
+        // Save pre-write backup copy whenever existing data has records
+        if (hasExistingFile && (existingDespCount > 0 || existingRecCount > 0)) {
+            await fs.writeFile(bakPath, JSON.stringify(currentData, null, 2));
         }
 
         // Merge logic for orcamentos
         let finalOrcamentos = currentData.orcamentos || [];
         if (dados.orcamentos && Array.isArray(dados.orcamentos)) {
             const incomingMonths = new Set(dados.orcamentos.map(o => o.mes));
-            // Remove existing budgets for the same months
             finalOrcamentos = finalOrcamentos.filter(o => !incomingMonths.has(o.mes));
-            // Add new budgets
             finalOrcamentos = [...finalOrcamentos, ...dados.orcamentos];
         }
 
+        const normalizedCategorias = Array.isArray(dados.categorias)
+            ? dados.categorias.map((c, idx) => ({ ...c, ordem: idx }))
+            : (currentData.categorias || []);
+
         const newData = {
-            receitas: dados.receitas || currentData.receitas || [],
-            despesas: dados.despesas || currentData.despesas || [],
-            categorias: dados.categorias || currentData.categorias || [],
+            receitas: Array.isArray(dados.receitas) ? dados.receitas : (currentData.receitas || []),
+            despesas: Array.isArray(dados.despesas) ? dados.despesas : (currentData.despesas || []),
+            categorias: normalizedCategorias,
             orcamentos: finalOrcamentos,
             cartoes: Array.isArray(dados.cartoes) ? dados.cartoes : (currentData.cartoes || []),
             viagens: Array.isArray(dados.viagens) ? dados.viagens : (currentData.viagens || []),
@@ -302,6 +386,9 @@ const salvarDadosUsuario = async (userId, dados) => {
         return true;
     } catch (error) {
         console.error('Erro ao salvar JSON:', error);
+        if (error.isDataProtectionBlock || error.isDatabaseUnavailable) {
+            throw error;
+        }
         return false;
     }
 };
@@ -478,7 +565,51 @@ const listarAuditoria = async (limite = 200) => {
     return (data.auditoria || []).slice(-n).reverse();
 };
 
+const pingDB = async () => {
+    await ensureDataDir();
+    return { ok: true, storage: 'json', timestamp: new Date().toISOString() };
+};
+
+const listarBackupsUsuario = async (userId) => {
+    try {
+        const bakPath = getUserBackupFile(userId);
+        const stat = await fs.stat(bakPath);
+        const content = JSON.parse(await fs.readFile(bakPath, 'utf8'));
+        const total = (content.receitas?.length || 0) + (content.despesas?.length || 0);
+        return [{
+            id: `bak-${userId}`,
+            motivo: 'local_auto_backup',
+            totalTransacoes: total,
+            data: stat.mtime.toISOString()
+        }];
+    } catch (_) {
+        return [];
+    }
+};
+
+const criarBackupManualUsuario = async (userId) => {
+    const filePath = getUserDataFile(userId);
+    const bakPath = getUserBackupFile(userId);
+    const content = await fs.readFile(filePath, 'utf8');
+    await fs.writeFile(bakPath, content, 'utf8');
+    return true;
+};
+
+const restaurarBackupUsuario = async (userId) => {
+    const filePath = getUserDataFile(userId);
+    const bakPath = getUserBackupFile(userId);
+    const bakContent = await fs.readFile(bakPath, 'utf8');
+    const parsed = JSON.parse(bakContent);
+    await fs.writeFile(filePath, JSON.stringify(parsed, null, 2), 'utf8');
+    const total = (parsed.receitas?.length || 0) + (parsed.despesas?.length || 0);
+    return { restoredCount: total };
+};
+
 module.exports = {
+    pingDB,
+    listarBackupsUsuario,
+    criarBackupManualUsuario,
+    restaurarBackupUsuario,
     registrarConsentimento,
     listarConsentimentos,
     registrarAuditoria,

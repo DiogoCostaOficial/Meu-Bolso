@@ -858,6 +858,20 @@ const Receitas = () => {
                     <DollarSign className="w-16 h-16 mb-4 opacity-50" />
                     <p className="text-lg font-medium">{t('Nenhuma receita encontrada')}</p>
                     <p className="text-sm mt-2">{receitas.length === 0 ? t('Clique em "Nova Receita" para começar') : t('Tente ajustar os filtros')}</p>
+                    {receitas.length > 0 && (
+                      <div className="mt-4 inline-flex flex-col items-center gap-2 p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/40 text-amber-800 dark:text-amber-200">
+                        <p className="text-xs font-semibold">
+                          Você possui {receitas.length} receita(s) salva(s) em outros meses/filtros.
+                        </p>
+                        <button
+                          type="button"
+                          onClick={limparFiltros}
+                          className="px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs shadow transition cursor-pointer"
+                        >
+                          Exibir Todas as {receitas.length} Receitas (Limpar Filtros)
+                        </button>
+                      </div>
+                    )}
                   </div>
                 </td></tr>
               ) : (

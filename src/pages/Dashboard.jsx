@@ -140,9 +140,10 @@ const Dashboard = () => {
       setAjustesCaixa(userAjustesCaixa);
       setOrcamentos(userOrcamentos);
 
-      // Carregar categorias do usuário ou usar padrão
+      // Carregar categorias do usuário (na ordem personalizada) ou usar padrão
       if (userData.categorias && userData.categorias.length > 0) {
-        const categoriasUnicas = removeDuplicates(userData.categorias, 'nome');
+        const ordenadas = [...userData.categorias].sort((a, b) => (a.ordem ?? 9999) - (b.ordem ?? 9999));
+        const categoriasUnicas = removeDuplicates(ordenadas, 'nome');
         setCategorias(categoriasUnicas);
       } else {
         setCategorias([
